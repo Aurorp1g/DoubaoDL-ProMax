@@ -94,6 +94,7 @@ function shouldInspectResponse(url: string, contentType: string): boolean {
 function patchFetch(): () => void {
   const originalFetch = window.fetch;
   window.fetch = function patchedFetch(
+    this: Window,
     input: RequestInfo | URL,
     init?: RequestInit,
   ) {
@@ -144,6 +145,7 @@ function patchXhr(): () => void {
   const metas = new WeakMap<XMLHttpRequest, RequestMeta>();
 
   Xhr.prototype.open = function patchedOpen(
+    this: XMLHttpRequest,
     method: string,
     url: string | URL,
     ...rest: unknown[]
@@ -156,7 +158,10 @@ function patchXhr(): () => void {
     ]);
   } as typeof Xhr.prototype.open;
 
-  Xhr.prototype.send = function patchedSend(body?: Document | XMLHttpRequestBodyInit | null) {
+  Xhr.prototype.send = function patchedSend(
+    this: XMLHttpRequest,
+    body?: Document | XMLHttpRequestBodyInit | null,
+  ) {
     const meta = metas.get(this);
     if (meta) {
       const conversationId = extractConversationIdFromBody(body);
