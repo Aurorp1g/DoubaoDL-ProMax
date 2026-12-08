@@ -84,6 +84,7 @@ export interface CaptureRecord {
   nodeId?: string;
   sources: CaptureSource[];
   firstSeenAt: number;
+  createTime?: number;
 }
 
 export interface CaptureStats {

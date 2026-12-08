@@ -284,6 +284,7 @@ function toHit(message: ConvMessage, conversationTitle?: string): CaptureHit | n
     conversationTitle,
     vid: creation.vid,
     nodeId: creation.node_id,
+    createTime: message.create_time || undefined,
   };
 }
 

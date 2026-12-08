@@ -16,7 +16,7 @@ interface UseJsonProps {
   enable15sVideo?: boolean;
   onUpdateVideoDurationSuccess?: () => void;
   onUpdateVideoDurationError?: (error: unknown) => void;
-  callback: (messages: ConvMessage[]) => void;
+  callback?: (messages: ConvMessage[]) => void;
 }
 
 export function useJson({
@@ -53,7 +53,7 @@ export function useJson({
     });
 
     return subscribeParsedMessages((messages) =>
-      propsRef.current.callback(messages),
+      propsRef.current.callback?.(messages),
     );
   }, []);
 }

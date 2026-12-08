@@ -17,6 +17,7 @@ export interface CaptureHit {
   conversationTitle?: string;
   vid?: string;
   nodeId?: string;
+  createTime?: number;
 }
 
 export interface UpsertResult {
@@ -35,6 +36,11 @@ export class CaptureStore {
   private listeners = new Set<() => void>();
   private notifyTimer: ReturnType<typeof setTimeout> | null = null;
   private _activeConversationId: string | null = null;
+  private _version = 0;
+
+  get version(): number {
+    return this._version;
+  }
 
   get activeConversationId(): string | null {
     return this._activeConversationId;
@@ -79,6 +85,7 @@ export class CaptureStore {
 
     this.byUrl.set(target.url, target);
     this.byKey.set(target.key, target);
+    this._version += 1;
     this.scheduleNotify();
     return { record: target, isNew, isNewSource };
   }
@@ -107,6 +114,7 @@ export class CaptureStore {
     this.records = [];
     this.byUrl.clear();
     this.byKey.clear();
+    this._version += 1;
     this.scheduleNotify();
   }
 
@@ -138,6 +146,7 @@ export class CaptureStore {
     target.conversationTitle ??= hit.conversationTitle;
     target.vid ??= hit.vid;
     target.nodeId ??= hit.nodeId;
+    target.createTime ??= hit.createTime;
   }
 
   private trim() {
