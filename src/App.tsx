@@ -119,7 +119,7 @@ function App() {
 
   useJson({
     showRaw:
-      setting.find((item: Setting) => item.key === "show_raw")?.value ?? false,
+      setting.find((item: Setting) => item.key === "show_raw")?.value ?? true,
     enable15sVideo:
       setting.find((item: Setting) => item.key === "enable_15s_video")?.value ?? false,
     onUpdateVideoDurationSuccess: handleUpdateVideoDurationSuccess,

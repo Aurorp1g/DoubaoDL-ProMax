@@ -319,6 +319,76 @@ describe("show_raw 与 15 秒视频", () => {
     expect(parsed.creations[0].image.image_preview.url).toBe(URL_A);
   });
 
+  it("未配置开关时默认按开启处理", () => {
+    setup();
+    const payload = {
+      message_id: "m1",
+      creations: [
+        {
+          image: {
+            key: "k1",
+            image_ori_raw: { url: URL_A },
+            image_preview: { url: "https://example.test/preview-watermark.jpeg" },
+            gen_params: { prompt: "" },
+          },
+        },
+      ],
+    };
+
+    const parsed = JSON.parse(JSON.stringify(payload));
+
+    expect(parsed.creations[0].image.image_preview.url).toBe(URL_A);
+  });
+
+  it("嵌套在 content_block 里的图片也会被改写", () => {
+    setup({ getShowRaw: () => true });
+    const payload = {
+      message_id: "m1",
+      content_block: [
+        {
+          block_type: 1000,
+          content: {
+            rich_media_layout_block: {
+              image: {
+                key: "k2",
+                image_ori_raw: { url: URL_A },
+                image_thumb: { url: "https://example.test/thumb-watermark.jpeg" },
+              },
+            },
+          },
+        },
+      ],
+    };
+
+    const parsed = JSON.parse(JSON.stringify(payload));
+
+    expect(parsed.content_block[0].content.rich_media_layout_block.image.image_thumb.url).toBe(
+      URL_A,
+    );
+  });
+
+  it("关闭 show_raw 时保持原样", () => {
+    setup({ getShowRaw: () => false });
+    const payload = {
+      message_id: "m1",
+      creations: [
+        {
+          image: {
+            key: "k1",
+            image_ori_raw: { url: URL_A },
+            image_preview: { url: "https://example.test/preview-watermark.jpeg" },
+          },
+        },
+      ],
+    };
+
+    const parsed = JSON.parse(JSON.stringify(payload));
+
+    expect(parsed.creations[0].image.image_preview.url).toBe(
+      "https://example.test/preview-watermark.jpeg",
+    );
+  });
+
   it("开启 15 秒视频时改写 ability_param", () => {
     const onSuccess = vi.fn();
     setup({ getEnable15sVideo: () => true, onUpdateVideoDurationSuccess: onSuccess });

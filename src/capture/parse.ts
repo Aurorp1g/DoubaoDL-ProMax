@@ -12,7 +12,9 @@ type MessageListener = (messages: ConvMessage[]) => void;
 
 const INSTALL_FLAG = "__DD_PARSE_INSTALLED__";
 
-let options: ParseOptions = {};
+let options: ParseOptions = {
+  getShowRaw: () => true,
+};
 let teardown: (() => void) | null = null;
 let nativeParse: typeof JSON.parse = JSON.parse;
 const messageListeners = new Set<MessageListener>();
@@ -48,13 +50,44 @@ function findAllKeysInJson(obj: object, key: string): any[] {
   return results;
 }
 
+function isUsableImageUrl(url: unknown): url is string {
+  if (typeof url !== "string" || !url) return false;
+  if (!url.includes("rc_gen_image")) return false;
+  return !/watermark|downsize|image_pre/i.test(url);
+}
+
+function pickRawImageUrl(image: any): string | undefined {
+  if (isUsableImageUrl(image?.image_ori_raw?.url)) return image.image_ori_raw.url;
+  for (const candidate of [
+    image?.image_ori?.url,
+    image?.image_preview?.url,
+    image?.image_thumb?.url,
+  ]) {
+    if (isUsableImageUrl(candidate)) return candidate;
+  }
+  return undefined;
+}
+
 function showRawImage(image: any) {
   if (!image) return;
-  const rawImage = image.image_ori_raw?.url as string;
-  if (rawImage && !rawImage.includes("watermark")) {
-    if (image.image_ori) image.image_ori.url = rawImage;
-    if (image.image_preview) image.image_preview.url = rawImage;
-    if (image.image_thumb) image.image_thumb.url = rawImage;
+  const rawImage = pickRawImageUrl(image);
+  if (!rawImage) return;
+  if (image.image_ori) image.image_ori.url = rawImage;
+  if (image.image_preview) image.image_preview.url = rawImage;
+  if (image.image_thumb) image.image_thumb.url = rawImage;
+}
+
+function applyShowRawDeep(node: any, depth = 0) {
+  if (!node || typeof node !== "object" || depth > 20) return;
+  if (Array.isArray(node)) {
+    for (const item of node) applyShowRawDeep(item, depth + 1);
+    return;
+  }
+  if (node.image_ori_raw || node.image_preview || node.image_thumb || node.image_ori) {
+    showRawImage(node);
+  }
+  for (const value of Object.values(node)) {
+    if (value && typeof value === "object") applyShowRawDeep(value, depth + 1);
   }
 }
 
@@ -74,16 +107,12 @@ function updateVideoDuration(data: any) {
 }
 
 function pickFallbackImageUrl(image: any): string | undefined {
-  const candidates = [
+  for (const candidate of [
     image?.image_thumb?.url,
     image?.image_ori?.url,
     image?.image_preview?.url,
-  ];
-  for (const candidate of candidates) {
-    if (typeof candidate !== "string" || !candidate) continue;
-    if (!candidate.includes("rc_gen_image")) continue;
-    if (/watermark|downsize|image_pre/i.test(candidate)) continue;
-    return candidate;
+  ]) {
+    if (isUsableImageUrl(candidate)) return candidate;
   }
   return undefined;
 }
@@ -96,7 +125,6 @@ function extractCreations({
   baseInfo?: Partial<ConvMessage>;
 }): ConvMessage[] {
   const result: ConvMessage[] = [];
-  const showRaw = options.getShowRaw?.() ?? false;
 
   creationsArray.forEach((creations: any) => {
     if (!Array.isArray(creations)) return;
@@ -120,8 +148,6 @@ function extractCreations({
       }
       const image = creation?.image;
       if (!image) return;
-
-      showRaw && showRawImage(image);
 
       const rawUrl = image?.image_ori_raw?.url as string | undefined;
       const fallbackUrl = pickFallbackImageUrl(image);
@@ -349,9 +375,13 @@ function handleParsedJson(text: string, jsonData: any) {
     aispace ||
     text.includes("creations") ||
     text.includes("rich_media_layout_block") ||
-    text.includes("image_ori_raw");
+    text.includes("image_ori_raw") ||
+    text.includes("image_thumb") ||
+    text.includes("image_preview");
   store.countParseCall(shouldScan);
   if (!shouldScan) return;
+
+  if (options.getShowRaw?.() ?? true) applyShowRawDeep(jsonData);
 
   const conversationTitle =
     jsonData.conversation_name ?? jsonData.data?.conversation_name;
