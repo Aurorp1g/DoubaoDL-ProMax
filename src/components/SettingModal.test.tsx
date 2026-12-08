@@ -28,8 +28,21 @@ vi.mock("@douyinfe/semi-ui-19", () => ({
       {children}
     </section>
   ),
-  Toast: { error: vi.fn() },
+  Toast: { error: vi.fn(), info: vi.fn(), success: vi.fn() },
+  Button: ({ children, disabled, onClick, ...rest }: { children?: ReactNode; disabled?: boolean; onClick?: () => void }) => (
+    <button disabled={disabled} onClick={onClick} type="button" {...rest}>{children}</button>
+  ),
 }));
+
+vi.mock("dexie-react-hooks", () => ({
+  useLiveQuery: () => 2,
+}));
+
+const { clearDeleted } = vi.hoisted(() => ({ clearDeleted: vi.fn(async () => {}) }));
+vi.mock("@/db", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/db")>();
+  return { ...actual, db: { deleted: { clear: clearDeleted } } };
+});
 
 const settings: Setting[] = [
   { key: "show_raw", value: true, label: "对话列表显示无水印原图" },
@@ -67,6 +80,19 @@ describe("SettingModal", () => {
     expect(SETTING_DEFAULTS.find((item) => item.key === "show_capture_notification")?.value).toBe(true);
     expect(SETTING_DEFAULTS.find((item) => item.key === "hide_indicator")?.value).toBe(false);
     expect(SETTING_DEFAULTS.find((item) => item.key === "panel_shortcut")?.value).toBe("Alt + D");
+  });
+
+  it("restores removed media by clearing the deleted table", async () => {
+    render(
+      <SettingContext.Provider value={{ setting: settings, updateSetting: vi.fn() }}>
+        <SettingModal isOpenSetting onCloseSetting={vi.fn()} />
+      </SettingContext.Provider>,
+    );
+
+    expect(screen.getByText("恢复已移除的图片")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "恢复已移除的图片" }));
+
+    expect(clearDeleted).toHaveBeenCalled();
   });
 
   it("flushes the custom panel shortcut before closing", () => {

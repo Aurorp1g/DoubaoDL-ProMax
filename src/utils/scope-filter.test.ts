@@ -78,6 +78,15 @@ describe("四种作用域", () => {
     expect(matchesConvScope(other, SCOPE_CURRENT, CONVERSATION_B)).toBe(true);
     expect(matchesConvScope(current, SCOPE_CURRENT, CONVERSATION_B)).toBe(false);
   });
+
+  it("归属不明的记录不进入任何对话作用域", () => {
+    const unknown = message("");
+
+    expect(matchesConvScope(unknown, SCOPE_ALL, CONVERSATION_A)).toBe(false);
+    expect(matchesConvScope(unknown, SCOPE_CURRENT, CONVERSATION_A)).toBe(false);
+    expect(matchesConvScope(unknown, CONVERSATION_A, CONVERSATION_A)).toBe(false);
+    expect(matchesConvScope(unknown, SCOPE_CURRENT, null)).toBe(false);
+  });
 });
 
 describe("会话下拉聚合", () => {

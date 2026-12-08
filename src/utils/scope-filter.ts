@@ -26,6 +26,9 @@ export function matchesConvScope(
   const resolved = resolveConvScope(scope, activeConversationId);
   if (resolved === SCOPE_AISPACE) return message.source === "aispace";
   if (message.source === "aispace") return false;
+  // 归属不明的记录（侧边栏列表、我的创作首页等响应的封面图）不属于任何对话，
+  // 连「所有对话」也不能收，否则会混进与当前对话无关的图片。
+  if (!message.conversation_id) return false;
   if (resolved === SCOPE_ALL) return true;
   return message.conversation_id === resolved;
 }

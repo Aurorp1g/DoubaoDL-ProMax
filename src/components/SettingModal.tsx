@@ -1,8 +1,9 @@
-import { Modal, Switch, Toast, Input, InputNumber, Tabs, TabPane } from "@douyinfe/semi-ui-19";
+import { Modal, Switch, Toast, Input, InputNumber, Tabs, TabPane, Button } from "@douyinfe/semi-ui-19";
 import { useCallback, useContext, type ReactNode } from "react";
+import { useLiveQuery } from "dexie-react-hooks";
 import { SettingContext } from "@/context/SettingContext";
 import { Setting, SettingKey } from "@/types";
-import { SETTING_DEFAULTS } from "@/db";
+import { db, SETTING_DEFAULTS } from "@/db";
 import useSetting from "@/hooks/use-setting";
 
 interface SettingModalProps {
@@ -62,6 +63,17 @@ function SettingModal({ isOpenSetting, onCloseSetting }: SettingModalProps) {
   const customFilenameTemplateLocal = useSetting(customFilenameTemplate, changeSetting);
   const downloadConcurrencyLocal = useSetting(downloadConcurrency, changeSetting);
   const panelShortcutLocal = useSetting(panelShortcut, changeSetting);
+
+  const removedCount = useLiveQuery(() => db.deleted.count(), []) ?? 0;
+
+  const restoreRemoved = useCallback(async () => {
+    if (removedCount === 0) {
+      Toast.info("没有被移除的图片");
+      return;
+    }
+    await db.deleted.clear();
+    Toast.success(`已恢复 ${removedCount} 个图片`);
+  }, [removedCount]);
 
 
   const handleClose = () => {
@@ -179,6 +191,21 @@ function SettingModal({ isOpenSetting, onCloseSetting }: SettingModalProps) {
                 }
                 description="使用 + 分隔修饰键和按键，留空则停用"
                 label={panelShortcut.label}
+              />
+              <SettingRow
+                control={
+                  <Button
+                    aria-label="恢复已移除的图片"
+                    disabled={removedCount === 0}
+                    onClick={restoreRemoved}
+                    theme="borderless"
+                    type="primary"
+                  >
+                    恢复{removedCount > 0 ? `（${removedCount}）` : ""}
+                  </Button>
+                }
+                description="把面板里点过「删除」而隐藏的图片重新显示出来"
+                label="恢复已移除的图片"
               />
             </div>
           </TabPane>
