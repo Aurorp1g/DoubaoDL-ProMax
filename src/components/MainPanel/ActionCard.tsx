@@ -1,5 +1,6 @@
 import { ConvContext } from "@/context/ConvContext";
-import { Button, Card, DatePicker, Radio, RadioGroup, Select, Space, Tag } from "@douyinfe/semi-ui-19";
+import { Button, DatePicker, Radio, RadioGroup, Select, Tag } from "@douyinfe/semi-ui-19";
+import { IconDownload, IconRefresh } from "@douyinfe/semi-icons";
 import { memo, useContext, useMemo } from "react";
 import type { MediaCounts } from "@/utils/media-filter";
 import type { MediaType } from "@/types";
@@ -29,7 +30,7 @@ function ActionCard({
   mediaCounts,
   mediaType,
 }: ActionCardProps) {
-  const { convMessage, handleDownloadAll, handleDownloadSelected } =
+  const { convMessage, handleDownloadAll, handleDownloadSelected, selectKeys } =
     useContext(ConvContext);
   const convOptions = useMemo(
     () => aggregateConvOptions(convMessage),
@@ -37,85 +38,111 @@ function ActionCard({
   );
 
   return (
-    <Card>
-      <div className="dd:w-full dd:flex dd:flex-wrap dd:items-center dd:gap-2 dd:cursor-default">
-        <Select
-          className="dd-conv-select"
-          dropdownClassName="dd-conv-select-dropdown"
-          dropdownStyle={{ maxWidth: 360 }}
-          value={convScope}
-          style={{ width: 200 }}
-          onChange={(value) => changeConv(value as string)}
-        >
-          <Select.Option
-            className="dd:justify-start!"
-            key={SCOPE_CURRENT}
-            value={SCOPE_CURRENT}
-            label={`当前对话${activeConversationId ? `（${activeConversationId}）` : ""}`}
+    <div className="dd-toolbar">
+      <div className="dd-toolbar-main">
+        <div className="dd-toolbar-field">
+          <span className="dd-toolbar-label">对话范围</span>
+          <Select
+            className="dd-conv-select"
+            dropdownClassName="dd-conv-select-dropdown"
+            dropdownStyle={{ maxWidth: 360 }}
+            value={convScope}
+            style={{ width: 208 }}
+            onChange={(value) => changeConv(value as string)}
           >
-            <span className="dd-conv-option-title">
-              当前对话{activeConversationId ? `（${activeConversationId}）` : ""}
-            </span>
-          </Select.Option>
-          <Select.Option
-            className="dd:justify-start!"
-            key={SCOPE_ALL}
-            value={SCOPE_ALL}
-            label="所有对话"
-          >
-            <span className="dd-conv-option-title">所有对话</span>
-          </Select.Option>
-          <Select.Option
-            className="dd:justify-start!"
-            key={SCOPE_AISPACE}
-            value={SCOPE_AISPACE}
-            label="我的创作"
-          >
-            <span className="dd-conv-option-title">我的创作</span>
-          </Select.Option>
-          {convOptions.map((option) => (
             <Select.Option
               className="dd:justify-start!"
-              key={option.conversationId}
-              value={option.conversationId}
-              label={option.title}
+              key={SCOPE_CURRENT}
+              value={SCOPE_CURRENT}
+              label={`当前对话${activeConversationId ? `（${activeConversationId}）` : ""}`}
             >
-              <span className="dd-conv-option-title" title={option.title}>
-                {option.title}
+              <span className="dd-conv-option-title">
+                当前对话{activeConversationId ? `（${activeConversationId}）` : ""}
               </span>
-              <Tag size="small" className="dd:ml-2! dd:shrink-0!">{option.count}</Tag>
             </Select.Option>
-          ))}
-        </Select>
-        <DatePicker
-          type="dateRange"
-          placeholder={["开始日期", "结束日期"]}
-          onChange={(date) => {
-            if (date && Array.isArray(date) && date.length === 2) {
-              const [start, end] = date as [Date, Date];
-              changeTimeRange(start.getTime(), end.getTime() + 86400000 - 1);
-            } else {
-              changeTimeRange(undefined, undefined);
-            }
-          }}
-          style={{ width: 240 }}
-        />
-        <RadioGroup
-          aria-label="媒体类型"
-          type="button"
-          value={mediaType}
-          onChange={(event) => changeMediaType(event.target.value as MediaType)}
-        >
-          <Radio value="all">全部 {mediaCounts.all}</Radio>
-          <Radio value="image">图片 {mediaCounts.image}</Radio>
-          <Radio value="video">视频 {mediaCounts.video}</Radio>
-        </RadioGroup>
-        <Space>
-          <Button onClick={handleDownloadSelected} type="tertiary">下载选中</Button>
-          <Button onClick={handleDownloadAll} type="tertiary">全部下载</Button>
-        </Space>
+            <Select.Option
+              className="dd:justify-start!"
+              key={SCOPE_ALL}
+              value={SCOPE_ALL}
+              label="所有对话"
+            >
+              <span className="dd-conv-option-title">所有对话</span>
+            </Select.Option>
+            <Select.Option
+              className="dd:justify-start!"
+              key={SCOPE_AISPACE}
+              value={SCOPE_AISPACE}
+              label="我的创作"
+            >
+              <span className="dd-conv-option-title">我的创作</span>
+            </Select.Option>
+            {convOptions.map((option) => (
+              <Select.Option
+                className="dd:justify-start!"
+                key={option.conversationId}
+                value={option.conversationId}
+                label={option.title}
+              >
+                <span className="dd-conv-option-title" title={option.title}>
+                  {option.title}
+                </span>
+                <Tag size="small" className="dd:ml-2! dd:shrink-0!">{option.count}</Tag>
+              </Select.Option>
+            ))}
+          </Select>
+        </div>
+        <div className="dd-toolbar-field">
+          <span className="dd-toolbar-label">时间范围</span>
+          <DatePicker
+            type="dateRange"
+            placeholder={["开始日期", "结束日期"]}
+            onChange={(date) => {
+              if (date && Array.isArray(date) && date.length === 2) {
+                const [start, end] = date as [Date, Date];
+                changeTimeRange(start.getTime(), end.getTime() + 86400000 - 1);
+              } else {
+                changeTimeRange(undefined, undefined);
+              }
+            }}
+            style={{ width: 240 }}
+          />
+        </div>
+        <div className="dd-toolbar-field">
+          <span className="dd-toolbar-label">媒体类型</span>
+          <RadioGroup
+            aria-label="媒体类型"
+            type="button"
+            value={mediaType}
+            onChange={(event) => changeMediaType(event.target.value as MediaType)}
+          >
+            <Radio value="all">全部 {mediaCounts.all}</Radio>
+            <Radio value="image">图片 {mediaCounts.image}</Radio>
+            <Radio value="video">视频 {mediaCounts.video}</Radio>
+          </RadioGroup>
+        </div>
       </div>
-    </Card>
+      <div className="dd-toolbar-actions">
+        <Button
+          disabled={selectKeys.length === 0}
+          icon={<IconDownload />}
+          onClick={handleDownloadSelected}
+          size="small"
+          theme="light"
+          type="tertiary"
+        >
+          下载选中{selectKeys.length > 0 ? `（${selectKeys.length}）` : ""}
+        </Button>
+        <Button
+          icon={<IconRefresh />}
+          onClick={handleDownloadAll}
+          size="small"
+          theme="solid"
+          type="primary"
+        >
+          全部下载
+        </Button>
+      </div>
+    </div>
   );
 }
 

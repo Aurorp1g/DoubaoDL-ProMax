@@ -67,54 +67,59 @@ function ImageCard({ className, conv, downloadedUrls }: ImageCardProps) {
 
   return (
     <Card
-      className={`${className} dd:relative dd:flex dd:min-w-0 dd:flex-col dd:items-center dd:justify-center`}
+      className={`${className} dd-media-card dd:relative dd:flex dd:min-w-0 dd:flex-col`}
+      bodyStyle={{ padding: 0 }}
     >
-      <Image
-        width={wh}
-        height={wh}
-        src={conv.creation.image.image_ori_raw.url}
-        crossOrigin="anonymous"
-        referrerPolicy="no-referrer"
-        style={{ marginTop: "10px", maxWidth: "100%" }}
-      />
-      {isDownloaded && (
-        <Tag
-          color="green"
-          className="dd:absolute! dd:top-1 dd:left-1"
-          size="small"
-        >
-          已下载
-        </Tag>
-      )}
-      <Checkbox
-        onChange={(e) =>
-          conv.creation?.image.key &&
-          handleSelect(conv.creation?.image.key, e.target.checked || false)
-        }
-        checked={isSelected}
-        className="dd:absolute! dd:top-1 dd:right-1"
-      />
-      {conv.creation.creation_type === "video" && (
-        <IconPlayCircle
-          size="extra-large"
-          className="dd:absolute! dd:top-3/8 dd:left-1/2 dd:-translate-x-1/2 dd:-translate-y-1/2 dd:cursor-pointer"
-          onClick={() => handlePlay(conv)}
+      <div className="dd-media-thumb">
+        <Image
+          className="dd-media-image"
+          width={wh}
+          height={wh}
+          src={conv.creation.image.image_ori_raw.url}
+          crossOrigin="anonymous"
+          referrerPolicy="no-referrer"
+          style={{ maxWidth: "100%" }}
+          imgStyle={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
         />
-      )}
-      <span className="dd:mt-2 dd:w-full dd:text-center dd:text-xs dd:text-muted-foreground">
-        创建于 {formatCreationTime(conv.create_time)}
-      </span>
-      <Space className="dd:mt-2! dd:w-full dd:flex-wrap dd:justify-center">
-        <Button type="tertiary" onClick={showPrompt}>
-          提示词
-        </Button>
-        <Button onClick={() => handleDownload([conv])} type="tertiary">
-          下载
-        </Button>
-        <Button onClick={() => handleDelete(conv)} type="danger" theme="borderless">
-          删除
-        </Button>
-      </Space>
+        {isDownloaded && (
+          <Tag
+            color="green"
+            className="dd-media-badge dd:absolute! dd:top-2 dd:left-2"
+            size="small"
+          >
+            已下载
+          </Tag>
+        )}
+        <Checkbox
+          onChange={(e) =>
+            conv.creation?.image.key &&
+            handleSelect(conv.creation?.image.key, e.target.checked || false)
+          }
+          checked={isSelected}
+          className="dd-media-checkbox dd:absolute! dd:top-2 dd:right-2"
+        />
+        {conv.creation.creation_type === "video" && (
+          <div className="dd-media-play" onClick={() => handlePlay(conv)}>
+            <IconPlayCircle size="extra-large" />
+          </div>
+        )}
+      </div>
+      <div className="dd-media-info">
+        <span className="dd-media-time">
+          创建于 {formatCreationTime(conv.create_time)}
+        </span>
+        <Space className="dd-media-actions dd:flex-wrap dd:w-full">
+          <Button size="small" type="tertiary" onClick={showPrompt}>
+            提示词
+          </Button>
+          <Button size="small" onClick={() => handleDownload([conv])} type="tertiary">
+            下载
+          </Button>
+          <Button size="small" onClick={() => handleDelete(conv)} type="danger" theme="borderless">
+            删除
+          </Button>
+        </Space>
+      </div>
     </Card>
   );
 }

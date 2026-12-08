@@ -14,7 +14,7 @@ import { useActiveConversation } from "@/hooks/use-active-conversation";
 import { matchesConvScope } from "@/utils/scope-filter";
 
 const DESKTOP_WIDTH = "50rem";
-const DESKTOP_HEIGHT = "37.5rem";
+const DESKTOP_HEIGHT = "40rem";
 const MOBILE_WIDTH = "80vw";
 const MOBILE_HEIGHT = "70vh";
 
@@ -74,9 +74,10 @@ function MainPanel(props: MainPanelProps) {
     <Modal
       width={width}
       height={height}
+      modalContentClass="dd-panel-content"
       bodyStyle={{
         overflow: "auto",
-        paddingBottom: "20px",
+        padding: 0,
         cursor: "default",
       }}
       header={
@@ -101,7 +102,7 @@ function MainPanel(props: MainPanelProps) {
       footer={<PanelFooter changePage={onChangePage} />}
       modalRender={(modal) => <DragMove>{modal}</DragMove>}
     >
-      <ImageList className="dd:mt-5!"/>
+      <ImageList />
     </Modal>
   );
 }

@@ -10,6 +10,7 @@ import ActionCard from "./ActionCard";
 import { useCheckVersion } from "@/hooks/use-check-version";
 import type { MediaCounts } from "@/utils/media-filter";
 import type { MediaType } from "@/types";
+import logo from "@/assets/logo.png";
 
 const PROJECT_REPO = "https://github.com/Aurorp1g/DoubaoDL-ProMax";
 
@@ -40,52 +41,60 @@ function PanelHeader({
   const { isNew } = useCheckVersion();
 
   return (
-    <div>
-      <div className="dd:h-15 dd:w-full dd:flex dd:flex-row dd:items-center dd:justify-between">
-        <div className="dd:flex dd:flex-row dd:items-center dd:gap-2">
-          <h3 style={{ fontSize: 18, fontWeight: 800 }}>豆包下载器 ProMax</h3>
-          {isNew && (
-            <Tag
-              className="dd:cursor-pointer"
-              colorful
-              prefixIcon={<IconAIFilledLevel1 size="small" />}
-              type="solid"
-              gradient
-              onClick={() =>
-                window.open(`${PROJECT_REPO}/releases/latest`, "_blank")
-              }
-            >
-              有新版本
-            </Tag>
-          )}
+    <div className="dd-panel-header">
+      <div className="dd-panel-top">
+        <div className="dd-panel-brand">
+          <img className="dd-panel-logo" src={logo} alt="" />
+          <div className="dd-panel-brand-text">
+            <div className="dd-panel-title-row">
+              <h3 className="dd-panel-title">豆包下载器 ProMax</h3>
+              {isNew && (
+                <Tag
+                  className="dd:cursor-pointer"
+                  colorful
+                  prefixIcon={<IconAIFilledLevel1 size="small" />}
+                  size="small"
+                  type="solid"
+                  gradient
+                  onClick={() =>
+                    window.open(`${PROJECT_REPO}/releases/latest`, "_blank")
+                  }
+                >
+                  有新版本
+                </Tag>
+              )}
+            </div>
+            <div className="dd-panel-subtitle">捕获并批量下载豆包图片与视频</div>
+          </div>
         </div>
-        <div>
-          <Space>
-            <Button
-              theme="outline"
-              type="tertiary"
-              size="small"
-              icon={<IconGithubLogo />}
-              onClick={() => window.open(PROJECT_REPO)}
-            >
+        <Space className="dd-panel-header-actions" spacing={6}>
+          <Button
+            aria-label="打开项目源码"
+            theme="borderless"
+            type="tertiary"
+            size="small"
+            icon={<IconGithubLogo />}
+            onClick={() => window.open(PROJECT_REPO)}
+          >
               {isMobile ? "" : "Source Code"}
-            </Button>
-            <Button
-              theme="outline"
-              type="tertiary"
-              size="small"
-              icon={<IconSetting />}
-              onClick={() => openSetting()}
-            ></Button>
-            <Button
-              theme="outline"
-              type="tertiary"
-              size="small"
-              icon={<IconClose />}
-              onClick={onCloseMainPanel}
-            ></Button>
-          </Space>
-        </div>
+          </Button>
+          <Button
+            aria-label="打开设置"
+            theme="borderless"
+            type="tertiary"
+            size="small"
+            icon={<IconSetting />}
+            onClick={() => openSetting()}
+          />
+          <Button
+            aria-label="关闭面板"
+            theme="borderless"
+            type="tertiary"
+            size="small"
+            icon={<IconClose />}
+            onClick={onCloseMainPanel}
+          />
+        </Space>
       </div>
       <ActionCard
         convScope={convScope}

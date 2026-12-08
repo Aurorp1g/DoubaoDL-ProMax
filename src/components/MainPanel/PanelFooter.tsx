@@ -7,12 +7,14 @@ interface PanelFooterProps {
 
 function PanelFooter({ changePage }: PanelFooterProps) {
   const creationPagination = useCreationPagination();
-  
+
   return (
-    <div className="dd:flex dd:justify-center dd:items-center ">
+    <div className="dd-panel-footer">
+      <span className="dd-panel-footer-hint">
+        勾选后可批量下载，删除仅在本机隐藏
+      </span>
       <Pagination
         onPageChange={changePage}
-        showTotal
         showQuickJumper
         hideOnSinglePage
         className="dd:self-center"
