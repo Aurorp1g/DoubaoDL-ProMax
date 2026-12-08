@@ -19,7 +19,8 @@ import { filterConvsByMediaType } from "@/utils/media-filter";
 import { filterDeletedConvs } from "@/utils/deleted-media";
 import { getSourceDownloadUrl } from "@/utils/video-url";
 import { useDeletedMediaKeys } from "@/hooks/use-deleted-media-keys";
-import { matchesConvScope } from "@/utils/conv-filter";
+import { useActiveConversation } from "@/hooks/use-active-conversation";
+import { matchesConvScope, SCOPE_CURRENT } from "@/utils/scope-filter";
 
 function settingValue<T>(settings: Setting[], key: SettingKey, fallback: T): T {
   return (settings.find((item) => item.key === key)?.value as T | undefined) ?? fallback;
@@ -31,12 +32,13 @@ function App() {
   const [convMessageList, setConvMessageList] = useState<ConvMessage[]>([]);
   const [selectKeys, setSelectKeys] = useState<string[]>([]);
   const [convFilter, setConvFilter] = useState<ConvFilter>({
-    showConvId: "-1",
+    showConvId: SCOPE_CURRENT,
     currentPage: 1,
     pageSize: 12,
     mediaType: "all",
   });
   const deletedKeys = useDeletedMediaKeys();
+  const activeConversationId = useActiveConversation();
   const setting =
     useLiveQuery(() => db.setting.toArray(), []) || ([] as Setting[]);
   const showCaptureNotification = settingValue(setting, "show_capture_notification", true);
@@ -351,7 +353,7 @@ function App() {
   const handleDownloadAll = useCallback(() => {
     const selectConv = convFilter.showConvId;
     const scopedConvs = convMessageList.filter((conv) => {
-      if (!conv.creation || !matchesConvScope(conv, selectConv)) return false;
+      if (!conv.creation || !matchesConvScope(conv, selectConv, activeConversationId)) return false;
       if (convFilter.startTime && conv.create_time < convFilter.startTime) return false;
       if (convFilter.endTime && conv.create_time > convFilter.endTime) return false;
       return true;
@@ -359,7 +361,7 @@ function App() {
     const visibleConvs = filterDeletedConvs(scopedConvs, deletedKeys);
     const downloadConv = filterConvsByMediaType(visibleConvs, convFilter.mediaType);
     handleDownload(downloadConv);
-  }, [convMessageList, convFilter, deletedKeys, handleDownload]);
+  }, [convMessageList, convFilter, deletedKeys, handleDownload, activeConversationId]);
 
   const handleDownloadSelected = useCallback(() => {
     handleDownload(

@@ -15,6 +15,8 @@ const PROJECT_REPO = "https://github.com/Aurorp1g/DoubaoDL-ProMax";
 
 interface PanelHeaderProps {
   onCloseMainPanel: () => void;
+  convScope: string;
+  activeConversationId: string | null;
   changeConv: (convId: string) => void;
   changeTimeRange: (startTime?: number, endTime?: number) => void;
   changeMediaType: (mediaType: MediaType) => void;
@@ -25,6 +27,8 @@ interface PanelHeaderProps {
 
 function PanelHeader({
   onCloseMainPanel,
+  convScope,
+  activeConversationId,
   changeConv,
   changeTimeRange,
   changeMediaType,
@@ -84,6 +88,8 @@ function PanelHeader({
         </div>
       </div>
       <ActionCard
+        convScope={convScope}
+        activeConversationId={activeConversationId}
         changeConv={changeConv}
         changeMediaType={changeMediaType}
         changeTimeRange={changeTimeRange}

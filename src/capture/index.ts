@@ -1,6 +1,7 @@
 import type { CaptureDebugApi } from "@/types";
 import { installNetworkCapture } from "./network";
 import { installParseCapture } from "./parse";
+import { installRouteWatcher } from "./route";
 import { store } from "./store";
 
 let installed = false;
@@ -29,11 +30,15 @@ export function installCapture(): () => void {
 
   const teardownNetwork = installNetworkCapture();
   const teardownParse = installParseCapture();
+  const teardownRoute = installRouteWatcher((conversationId) =>
+    store.setActiveConversation(conversationId),
+  );
   exposeDebugApi();
 
   return () => {
     teardownNetwork();
     teardownParse();
+    teardownRoute();
     installed = false;
   };
 }

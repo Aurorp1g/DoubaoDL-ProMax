@@ -22,6 +22,7 @@ vi.mock("@douyinfe/semi-ui-19", () => ({
     { Option: ({ children }: { children: React.ReactNode }) => <option>{children}</option> },
   ),
   Space: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  Tag: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
 }));
 
 const conv = (creation_type: "image" | "video", message_id: string): ConvMessage => ({
@@ -54,6 +55,8 @@ describe("ActionCard", () => {
         handleDownloadSelected: vi.fn(),
       }}>
         <ActionCard
+          convScope="current"
+          activeConversationId="conversation"
           changeConv={vi.fn()}
           changeMediaType={changeMediaType}
           changeTimeRange={vi.fn()}
@@ -65,6 +68,7 @@ describe("ActionCard", () => {
 
     expect(screen.getByText("全部 3")).toBeTruthy();
     expect(screen.getByText("我的创作")).toBeTruthy();
+    expect(screen.getByText("当前对话（conversation）")).toBeTruthy();
     expect(screen.getByText("图片 2")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "视频 1" }));
     expect(changeMediaType).toHaveBeenCalledWith("video");

@@ -4,7 +4,8 @@ import { ConvFilterContext } from "@/context/ConvFilterContext";
 import { filterConvsByMediaType } from "@/utils/media-filter";
 import { filterDeletedConvs } from "@/utils/deleted-media";
 import { useDeletedMediaKeys } from "@/hooks/use-deleted-media-keys";
-import { matchesConvScope } from "@/utils/conv-filter";
+import { useActiveConversation } from "@/hooks/use-active-conversation";
+import { matchesConvScope } from "@/utils/scope-filter";
 
 /**
  * 获取conv列表
@@ -14,10 +15,13 @@ export function useConvs() {
   const convMessages = useContext(ConvContext);
   const convFilter = useContext(ConvFilterContext);
   const deletedKeys = useDeletedMediaKeys();
-  
+  const activeConversationId = useActiveConversation();
+
   return useMemo(() => {
     const convMessageList = convMessages.convMessage.filter(
-      (item) => item.creation && matchesConvScope(item, convFilter.showConvId),
+      (item) =>
+        item.creation &&
+        matchesConvScope(item, convFilter.showConvId, activeConversationId),
     );
 
     const convs = convMessageList
@@ -35,5 +39,5 @@ export function useConvs() {
     const endIndex = startIndex + convFilter.pageSize;
 
     return filteredConvs.slice(startIndex, endIndex);
-  }, [convMessages, convFilter, deletedKeys]);
+  }, [convMessages, convFilter, deletedKeys, activeConversationId]);
 }

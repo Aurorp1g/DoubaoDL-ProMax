@@ -10,7 +10,8 @@ import { ConvFilterContext } from "@/context/ConvFilterContext";
 import { countConvsByMediaType } from "@/utils/media-filter";
 import { filterDeletedConvs } from "@/utils/deleted-media";
 import { useDeletedMediaKeys } from "@/hooks/use-deleted-media-keys";
-import { matchesConvScope } from "@/utils/conv-filter";
+import { useActiveConversation } from "@/hooks/use-active-conversation";
+import { matchesConvScope } from "@/utils/scope-filter";
 
 const DESKTOP_WIDTH = "50rem";
 const DESKTOP_HEIGHT = "37.5rem";
@@ -30,6 +31,7 @@ function MainPanel(props: MainPanelProps) {
   const { convMessage } = useContext(ConvContext);
   const convFilter = useContext(ConvFilterContext);
   const deletedKeys = useDeletedMediaKeys();
+  const activeConversationId = useActiveConversation();
   const isMobile = useIsMobile();
   const width = isMobile ? MOBILE_WIDTH : DESKTOP_WIDTH;
   const height = isMobile ? MOBILE_HEIGHT : DESKTOP_HEIGHT;
@@ -61,12 +63,12 @@ function MainPanel(props: MainPanelProps) {
   const mediaCounts = useMemo(() => countConvsByMediaType(
     filterDeletedConvs(convMessage.filter((item) => {
       if (!item.creation?.image.image_ori_raw.url) return false;
-      if (!matchesConvScope(item, convFilter.showConvId)) return false;
+      if (!matchesConvScope(item, convFilter.showConvId, activeConversationId)) return false;
       if (convFilter.startTime && item.create_time < convFilter.startTime) return false;
       if (convFilter.endTime && item.create_time > convFilter.endTime) return false;
       return true;
     }), deletedKeys),
-  ), [convMessage, convFilter, deletedKeys]);
+  ), [convMessage, convFilter, deletedKeys, activeConversationId]);
 
   return (
     <Modal
@@ -79,6 +81,8 @@ function MainPanel(props: MainPanelProps) {
       }}
       header={
         <PanelHeader
+          convScope={convFilter.showConvId}
+          activeConversationId={activeConversationId}
           changeConv={selectConv}
           changeMediaType={changeMediaType}
           changeTimeRange={changeTimeRange}

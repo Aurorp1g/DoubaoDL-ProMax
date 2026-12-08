@@ -1,11 +1,18 @@
 import { ConvContext } from "@/context/ConvContext";
-import { Button, Card, DatePicker, Radio, RadioGroup, Select, Space } from "@douyinfe/semi-ui-19";
+import { Button, Card, DatePicker, Radio, RadioGroup, Select, Space, Tag } from "@douyinfe/semi-ui-19";
 import { memo, useContext, useMemo } from "react";
 import type { MediaCounts } from "@/utils/media-filter";
 import type { MediaType } from "@/types";
-import { AISPACE_FILTER } from "@/utils/conv-filter";
+import {
+  SCOPE_AISPACE,
+  SCOPE_ALL,
+  SCOPE_CURRENT,
+  aggregateConvOptions,
+} from "@/utils/scope-filter";
 
 interface ActionCardProps {
+  convScope: string;
+  activeConversationId: string | null;
   changeConv: (convId: string) => void;
   changeTimeRange: (startTime?: number, endTime?: number) => void;
   changeMediaType: (mediaType: MediaType) => void;
@@ -14,6 +21,8 @@ interface ActionCardProps {
 }
 
 function ActionCard({
+  convScope,
+  activeConversationId,
   changeConv,
   changeTimeRange,
   changeMediaType,
@@ -22,33 +31,36 @@ function ActionCard({
 }: ActionCardProps) {
   const { convMessage, handleDownloadAll, handleDownloadSelected } =
     useContext(ConvContext);
-  const convMessageList = useMemo(
-    () => convMessage.filter((item) => item.source !== "aispace" && item.index_in_conv === 1),
+  const convOptions = useMemo(
+    () => aggregateConvOptions(convMessage),
     [convMessage],
   );
-  const defaultSelected = "-1";
 
   return (
     <Card>
       <div className="dd:w-full dd:flex dd:flex-wrap dd:items-center dd:gap-2 dd:cursor-default">
         <Select
-          defaultValue={defaultSelected}
+          value={convScope}
           style={{ width: 200 }}
           onChange={(value) => changeConv(value as string)}
         >
-          <Select.Option className="dd:justify-start!" key="-1" value="-1">
+          <Select.Option className="dd:justify-start!" key={SCOPE_CURRENT} value={SCOPE_CURRENT}>
+            当前对话{activeConversationId ? `（${activeConversationId}）` : ""}
+          </Select.Option>
+          <Select.Option className="dd:justify-start!" key={SCOPE_ALL} value={SCOPE_ALL}>
             所有对话
           </Select.Option>
-          <Select.Option className="dd:justify-start!" key={AISPACE_FILTER} value={AISPACE_FILTER}>
+          <Select.Option className="dd:justify-start!" key={SCOPE_AISPACE} value={SCOPE_AISPACE}>
             我的创作
           </Select.Option>
-          {convMessageList.map((item) => (
+          {convOptions.map((option) => (
             <Select.Option
               className="dd:justify-start!"
-              key={item.conversation_id}
-              value={item.conversation_id}
+              key={option.conversationId}
+              value={option.conversationId}
             >
-              {item.tts_content}
+              {option.title}
+              <Tag size="small" className="dd:ml-2!">{option.count}</Tag>
             </Select.Option>
           ))}
         </Select>
