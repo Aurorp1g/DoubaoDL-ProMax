@@ -45,6 +45,9 @@ coverage/
 # 参考实现（仅本地参考，不纳入版本控制）
 temp/
 
+# 本地方案文档（仅本地保留，不纳入版本控制）
+PLAN.md
+
 # Python
 __pycache__/
 *.py[cod]
