@@ -91,6 +91,35 @@ describe("CaptureStore 合并规则", () => {
   });
 });
 
+describe("CaptureStore 当前会话来源", () => {
+  it("无路由会话时请求体可以建立当前会话", () => {
+    store.setActiveConversation("c1", "request");
+    expect(store.activeConversationId).toBe("c1");
+  });
+
+  it("路由会话不被请求体改写", () => {
+    store.setRouteConversation("c1");
+    store.setActiveConversation("c2", "request");
+
+    expect(store.activeConversationId).toBe("c1");
+  });
+
+  it("路由切换后当前会话跟随路由", () => {
+    store.setRouteConversation("c1");
+    store.setActiveConversation("c2", "request");
+    store.setRouteConversation("c3");
+
+    expect(store.activeConversationId).toBe("c3");
+  });
+
+  it("路由会话与请求体一致时保持稳定", () => {
+    store.setRouteConversation("c1");
+    store.setActiveConversation("c1", "request");
+
+    expect(store.activeConversationId).toBe("c1");
+  });
+});
+
 describe("CaptureStore 统计与清理", () => {
   it("stats 按会话与通道计数", () => {
     store.upsert({ url: URL_A, kind: "image", source: "network", conversationId: "c1" });

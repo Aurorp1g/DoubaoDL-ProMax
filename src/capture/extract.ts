@@ -120,6 +120,21 @@ export function extractConversationIdFromText(text: string): string | undefined 
   return firstMatch(text, CONVERSATION_ID_PATTERN);
 }
 
+function collectConversationIds(text: string): string[] {
+  return collectMatches(text, [CONVERSATION_ID_PATTERN]);
+}
+
+/**
+ * 响应体里同时出现多个会话（会话列表、我的创作等）时无法确定归属，
+ * 此时宁可不归属也不要错挂到别的会话上。
+ */
+export function extractUniqueConversationIdFromText(text: string): string | undefined {
+  if (!text) return undefined;
+  const ids = collectConversationIds(text);
+  const distinct = new Set(ids);
+  return distinct.size === 1 ? ids[0] : undefined;
+}
+
 export function extractConversationNameFromText(text: string): string | undefined {
   if (!text) return undefined;
   return firstMatch(text, CONVERSATION_NAME_PATTERN);
@@ -127,7 +142,7 @@ export function extractConversationNameFromText(text: string): string | undefine
 
 export function extractHits(text: string): RawHit[] {
   if (!text) return [];
-  const conversationId = extractConversationIdFromText(text);
+  const conversationId = extractUniqueConversationIdFromText(text);
   const hits: RawHit[] = [];
   const seen = new Set<string>();
 
@@ -169,20 +184,33 @@ export function extractConversationIdFromBody(body: unknown): string | undefined
 export class TextScanner {
   private buffer = "";
   private seen = new Set<string>();
+  private conversationIds = new Set<string>();
   private readonly tailSize: number;
 
   constructor(tailSize = 2048) {
     this.tailSize = tailSize;
   }
 
+  /**
+   * 流式响应会被尾部窗口裁掉旧内容，会话 ID 必须跨分块累积，
+   * 出现多个不同会话 ID 时视为归属不明。
+   */
+  private resolveConversationId(hit: RawHit): string | undefined {
+    if (this.conversationIds.size > 1) return undefined;
+    return hit.conversationId ?? this.conversationIds.values().next().value;
+  }
+
   feed(chunk: string): RawHit[] {
     if (!chunk) return [];
     this.buffer += chunk;
+    for (const id of collectConversationIds(this.buffer)) {
+      this.conversationIds.add(id);
+    }
     const fresh: RawHit[] = [];
     for (const hit of extractHits(this.buffer)) {
       if (this.seen.has(hit.url)) continue;
       this.seen.add(hit.url);
-      fresh.push(hit);
+      fresh.push({ ...hit, conversationId: this.resolveConversationId(hit) });
     }
     if (this.buffer.length > this.tailSize * 2) {
       const tail = this.buffer.slice(-this.tailSize);
@@ -195,5 +223,6 @@ export class TextScanner {
   reset() {
     this.buffer = "";
     this.seen.clear();
+    this.conversationIds.clear();
   }
 }

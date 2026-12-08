@@ -38,6 +38,7 @@ export class CaptureStore {
   private listeners = new Set<() => void>();
   private notifyTimer: ReturnType<typeof setTimeout> | null = null;
   private _activeConversationId: string | null = null;
+  private _routeConversationId: string | null = null;
   private _version = 0;
   private counters: CaptureDebugCounters = {
     apiResponses: 0,
@@ -71,8 +72,27 @@ export class CaptureStore {
     return { ...this.counters };
   }
 
-  setActiveConversation(id: string | null | undefined) {
+  /**
+   * 路由（地址栏）是当前会话的唯一权威来源。
+   * 请求体里的 conversation_id 只用于记录归属，不得改写已有路由会话，
+   * 否则侧边栏/预取等请求会把「当前对话」切到别的会话。
+   */
+  setRouteConversation(id: string | null | undefined) {
     const next = id || null;
+    if (next === this._routeConversationId) return;
+    this._routeConversationId = next;
+    if (next) this.applyActiveConversation(next);
+  }
+
+  setActiveConversation(id: string | null | undefined, origin: "route" | "request" = "route") {
+    const next = id || null;
+    if (origin === "request" && next && this._routeConversationId && next !== this._routeConversationId) {
+      return;
+    }
+    this.applyActiveConversation(next);
+  }
+
+  private applyActiveConversation(next: string | null) {
     if (next === this._activeConversationId) return;
     this._activeConversationId = next;
     this.scheduleNotify();

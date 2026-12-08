@@ -38,6 +38,21 @@ describe("extractHits", () => {
     expect(hits[0].conversationId).toBe("38458669605048834");
   });
 
+  it("响应里出现多个会话时不猜测归属", () => {
+    const text = `{"conversation_id":"c1","conversation_id":"c2","image_ori_raw":{"url":"${RAW_URL}"}}`;
+    const hits = extractHits(text);
+
+    expect(hits).toHaveLength(1);
+    expect(hits[0].conversationId).toBeUndefined();
+  });
+
+  it("同一会话 ID 重复出现仍可归属", () => {
+    const text = `{"conversation_id":"c1","messages":[{"conversation_id":"c1","image_ori_raw":{"url":"${RAW_URL}"}}]}`;
+    const hits = extractHits(text);
+
+    expect(hits[0].conversationId).toBe("c1");
+  });
+
   it("提取视频 vid 与封面", () => {
     const text = `{"vid":"v0abc123","cover":{"key":"ck1","image_thumb":{"url":"https://p3.byteimg.com/cover.jpeg"}}}`;
     const hits = extractHits(text);
@@ -111,6 +126,28 @@ describe("TextScanner", () => {
 
     expect(scanner.feed(text)).toHaveLength(1);
     expect(scanner.feed(text)).toHaveLength(0);
+  });
+
+  it("会话 ID 被尾部窗口裁掉后仍能归属后续分块里的图片", () => {
+    const scanner = new TextScanner(64);
+    const padding = "x".repeat(200);
+
+    expect(scanner.feed(`{"conversation_id":"c1","pad":"${padding}"}`)).toHaveLength(0);
+    const hits = scanner.feed(`{"image_ori_raw":{"url":"${RAW_URL}"}}`);
+
+    expect(hits).toHaveLength(1);
+    expect(hits[0].conversationId).toBe("c1");
+  });
+
+  it("同一流里出现两个会话时不归属", () => {
+    const scanner = new TextScanner(64);
+    const padding = "x".repeat(200);
+
+    scanner.feed(`{"conversation_id":"c1","pad":"${padding}"}`);
+    const hits = scanner.feed(`{"conversation_id":"c2","image_ori_raw":{"url":"${RAW_URL}"}}`);
+
+    expect(hits).toHaveLength(1);
+    expect(hits[0].conversationId).toBeUndefined();
   });
 });
 

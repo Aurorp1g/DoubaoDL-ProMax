@@ -102,7 +102,7 @@ function patchFetch(): () => void {
       url: resolveUrl(input),
       conversationId: extractConversationIdFromBody(init?.body),
     };
-    if (meta.conversationId) store.setActiveConversation(meta.conversationId);
+    if (meta.conversationId) store.setActiveConversation(meta.conversationId, "request");
 
     const promise = originalFetch.call(this, input, init);
 
@@ -167,7 +167,7 @@ function patchXhr(): () => void {
       const conversationId = extractConversationIdFromBody(body);
       if (conversationId) {
         meta.conversationId = conversationId;
-        store.setActiveConversation(conversationId);
+        store.setActiveConversation(conversationId, "request");
       }
       if (meta.url) {
         this.addEventListener("load", () => {

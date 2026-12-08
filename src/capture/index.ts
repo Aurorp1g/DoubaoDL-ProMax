@@ -32,7 +32,7 @@ export function installCapture(): () => void {
   const teardownNetwork = installNetworkCapture();
   const teardownParse = installParseCapture();
   const teardownRoute = installRouteWatcher((conversationId) =>
-    store.setActiveConversation(conversationId),
+    store.setRouteConversation(conversationId),
   );
   exposeDebugApi();
 
