@@ -13,7 +13,6 @@ import SettingModal from "./components/SettingModal";
 import { SettingContext } from "./context/SettingContext";
 import { useLiveQuery } from "dexie-react-hooks";
 import { completeSuffix, replaceTemplate } from "./utils/common";
-import { getVideoUrl } from "@/api/video";
 import { matchesShortcut } from "@/utils/shortcut";
 import { filterConvsByMediaType } from "@/utils/media-filter";
 import { filterDeletedConvs } from "@/utils/deleted-media";
@@ -334,13 +333,20 @@ function App() {
 
   const handlePlay = useCallback(async (convMessage: ConvMessage) => {
     if (!convMessage.creation.vid) return;
-    const playUrl = await getVideoUrl(convMessage.creation.vid)
+    let playUrl: string;
+    try {
+      playUrl = await getSourceDownloadUrl(convMessage);
+    } catch (error) {
+      console.error("获取视频播放地址失败:", error);
+      Toast.error("获取视频播放地址失败");
+      return;
+    }
     if (!playUrl) {
       Toast.error("获取视频播放地址失败");
       return;
-    };
+    }
     window.open(playUrl, "_blank");
-  }, [download, isDownloading, setting])
+  }, []);
 
   const handleDelete = useCallback(async (convMessage: ConvMessage) => {
     const key = convMessage.creation?.image.key;
@@ -366,10 +372,12 @@ function App() {
 
   const handleDownloadSelected = useCallback(() => {
     handleDownload(
-      selectKeys.map(
-        (key) =>
-          convMessageList.find((conv) => conv.creation?.image.key === key)!,
-      ),
+      selectKeys.flatMap((key) => {
+        const conv = convMessageList.find(
+          (item) => item.creation?.image.key === key,
+        );
+        return conv ? [conv] : [];
+      }),
     );
   }, [convMessageList, handleDownload, selectKeys]);
 
