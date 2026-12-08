@@ -1,0 +1,38 @@
+{
+  "name": "replace_lines_code",
+  "description": "Replaces specific lines in existing files with exact content validation.\n\n        WHEN TO USE: Modifications ≤10 lines where you have exact original text, or inserts of any size.\n        USE create_file_code instead for: new files, large modifications (>10 lines, hard to match exact content), or when original text is uncertain.\n\n        CRITICAL: originalCode parameter must match current file content exactly or tool fails.\n        If tool fails: run read_file_code on target lines to get current content, then retry.\n\n        Parameters use 1-based line numbers. Always verify line numbers with read_file_code if unsure.",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "description": "The path to the file to modify"
+      },
+      "startLine": {
+        "type": "number",
+        "description": "The start line number (1-based, inclusive)"
+      },
+      "endLine": {
+        "type": "number",
+        "description": "The end line number (1-based, inclusive)"
+      },
+      "content": {
+        "type": "string",
+        "description": "The new content to replace the lines with"
+      },
+      "originalCode": {
+        "type": "string",
+        "description": "The original code for validation - must match exactly"
+      }
+    },
+    "required": [
+      "path",
+      "startLine",
+      "endLine",
+      "content",
+      "originalCode"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  }
+}

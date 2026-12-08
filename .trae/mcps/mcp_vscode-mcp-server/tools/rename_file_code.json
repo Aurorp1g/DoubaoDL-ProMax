@@ -1,0 +1,28 @@
+{
+  "name": "rename_file_code",
+  "description": "Renames a file or directory using VS Code's WorkspaceEdit API.\n\n        WHEN TO USE: Renaming files to follow naming conventions, refactoring code.\n\n        This operation uses VS Code's refactoring capabilities to ensure imports and references are updated correctly.\n\n        IMPORTANT: This will update all references to the renamed file in the workspace.",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "filePath": {
+        "type": "string",
+        "description": "The current path of the file or directory to rename"
+      },
+      "newName": {
+        "type": "string",
+        "description": "The new name for the file or directory"
+      },
+      "overwrite": {
+        "type": "boolean",
+        "default": false,
+        "description": "Whether to overwrite if a file with the new name already exists"
+      }
+    },
+    "required": [
+      "filePath",
+      "newName"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  }
+}

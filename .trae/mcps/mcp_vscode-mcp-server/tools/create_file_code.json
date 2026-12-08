@@ -1,0 +1,33 @@
+{
+  "name": "create_file_code",
+  "description": "Creates new files or completely rewrites existing files.\n\n        WHEN TO USE: New files, large modifications (>10 lines), complete file rewrites.\n        USE replace_lines_code instead for: small edits ≤10 lines where you have exact original content.\n\n        File handling: Use overwrite=true to replace existing files, ignoreIfExists=true to skip if file exists.\n        Always check with list_files_code first unless you specifically want to overwrite.",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "description": "The path to the file to create"
+      },
+      "content": {
+        "type": "string",
+        "description": "The content to write to the file"
+      },
+      "overwrite": {
+        "type": "boolean",
+        "default": false,
+        "description": "Whether to overwrite if the file exists"
+      },
+      "ignoreIfExists": {
+        "type": "boolean",
+        "default": false,
+        "description": "Whether to ignore if the file exists"
+      }
+    },
+    "required": [
+      "path",
+      "content"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  }
+}

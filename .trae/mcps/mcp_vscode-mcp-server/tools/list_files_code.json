@@ -1,0 +1,23 @@
+{
+  "name": "list_files_code",
+  "description": "Explores directory structure in VS Code workspace.\n\n        WHEN TO USE: Understanding project structure, finding files before read/modify operations.\n        \n        CRITICAL: NEVER set recursive=true on root directory (.) - output too large. Use recursive only on specific subdirectories.\n        \n        Returns files and directories at specified path. Start with path='.' to explore root, then dive into specific subdirectories with recursive=true.",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "description": "The path to list files from"
+      },
+      "recursive": {
+        "type": "boolean",
+        "default": false,
+        "description": "Whether to list files recursively"
+      }
+    },
+    "required": [
+      "path"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  }
+}

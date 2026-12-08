@@ -1,0 +1,22 @@
+{
+  "name": "get_document_symbols_code",
+  "description": "Gets complete symbol outline for a file showing hierarchical structure and line numbers.\n\n        WHEN TO USE: Understanding file structure, getting overview of all symbols, finding symbol positions. This tool should be be preferred over reading the file using read_file_code when only an overview of the file is needed.\n        USE search_symbols_code instead for: finding specific symbols by name across the project.\n        \n        Shows classes, functions, methods, variables with line ranges. Use maxDepth for large files to avoid deep nesting.",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "description": "The path to the file to analyze (relative to workspace)"
+      },
+      "maxDepth": {
+        "type": "number",
+        "description": "Maximum nesting depth to display (optional)"
+      }
+    },
+    "required": [
+      "path"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "copy_file_code",
+  "description": "Copies a file to a new location.\n\n        WHEN TO USE: Creating backups, duplicating files for testing, creating template files.\n        \n        LIMITATION: Only works for files, not directories.",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "sourcePath": {
+        "type": "string",
+        "description": "The path of the file to copy"
+      },
+      "targetPath": {
+        "type": "string",
+        "description": "The path where the copy should be created"
+      },
+      "overwrite": {
+        "type": "boolean",
+        "default": false,
+        "description": "Whether to overwrite if target already exists"
+      }
+    },
+    "required": [
+      "sourcePath",
+      "targetPath"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  }
+}

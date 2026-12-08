@@ -1,0 +1,23 @@
+{
+  "name": "search_symbols_code",
+  "description": "Searches for symbols (functions, classes, variables) across workspace using fuzzy matching.\n\n        WHEN TO USE: Finding function/class definitions, exploring project structure, locating specific elements.\n        \n        Search: Supports partial terms (e.g., 'createW' matches 'createWorkspaceFile'). Returns location and container info.\n        Limit results to avoid overwhelming output - increase maxResults only if needed.",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "The search query for symbol names"
+      },
+      "maxResults": {
+        "type": "number",
+        "default": 10,
+        "description": "Maximum number of results to return (default: 10)"
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  }
+}

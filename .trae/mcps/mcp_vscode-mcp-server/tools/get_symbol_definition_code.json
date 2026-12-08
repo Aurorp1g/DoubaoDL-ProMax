@@ -1,0 +1,28 @@
+{
+  "name": "get_symbol_definition_code",
+  "description": "Gets definition information for a symbol using hover data (type, docs, source).\n\n        WHEN TO USE: Understanding what a symbol represents, checking function signatures, quick API reference.\n        USE search_symbols_code instead for: finding symbols by name across the project.\n        \n        Requires exact symbol name and line number. If symbol not found on line, returns clear message.",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "description": "The path to the file containing the symbol"
+      },
+      "line": {
+        "type": "number",
+        "description": "The line number of the symbol (1-based)"
+      },
+      "symbol": {
+        "type": "string",
+        "description": "The symbol name to look for on the specified line"
+      }
+    },
+    "required": [
+      "path",
+      "line",
+      "symbol"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  }
+}

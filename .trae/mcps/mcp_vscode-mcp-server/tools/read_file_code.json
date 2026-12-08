@@ -1,0 +1,38 @@
+{
+  "name": "read_file_code",
+  "description": "Retrieves file contents with size limits and partial reading support.\n\n        WHEN TO USE: Reading code, config files, analyzing implementations. Files >100k chars will fail.\n        \n        Encoding: Text encodings (utf-8, latin1, etc.) for text files, 'base64' for base64-encoded string.\n        Line numbers: Use startLine/endLine (1-based) for large files to read specific sections only.\n        \n        If file too large: Use startLine/endLine to read relevant sections only.",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "description": "The path to the file to read"
+      },
+      "encoding": {
+        "type": "string",
+        "default": "utf-8",
+        "description": "Encoding to convert the file content to a string. Use \"base64\" for base64-encoded string"
+      },
+      "maxCharacters": {
+        "type": "number",
+        "default": 100000,
+        "description": "Maximum character count (default: 100,000)"
+      },
+      "startLine": {
+        "type": "number",
+        "default": -1,
+        "description": "The start line number (1-based, inclusive). Default: read from beginning, denoted by -1"
+      },
+      "endLine": {
+        "type": "number",
+        "default": -1,
+        "description": "The end line number (1-based, inclusive). Default: read to end, denoted by -1"
+      }
+    },
+    "required": [
+      "path"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  }
+}

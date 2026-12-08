@@ -1,0 +1,28 @@
+{
+  "name": "execute_shell_command_code",
+  "description": "Executes shell commands in VS Code integrated terminal.\n\n        WHEN TO USE: Running CLI commands, builds, git operations, npm/pip installs.\n        \n        Working directory: Use cwd to run commands in specific directories. Defaults to workspace root. If you get unexpected results, ensure the cwd is correct.\n\n        Timeout: Commands must complete within specified time (default 10s) or the tool will return a timeout error, but the command may still be running in the terminal.",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "command": {
+        "type": "string",
+        "description": "The shell command to execute"
+      },
+      "cwd": {
+        "type": "string",
+        "default": ".",
+        "description": "Optional working directory for the command"
+      },
+      "timeout": {
+        "type": "number",
+        "default": 10000,
+        "description": "Command timeout in milliseconds (default: 10000)"
+      }
+    },
+    "required": [
+      "command"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  }
+}

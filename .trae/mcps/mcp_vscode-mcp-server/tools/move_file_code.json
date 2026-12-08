@@ -1,0 +1,28 @@
+{
+  "name": "move_file_code",
+  "description": "Moves a file or directory to a new location using VS Code's WorkspaceEdit API.\n\n        WHEN TO USE: Reorganizing project structure, moving files between directories.\n\n        This operation uses VS Code's refactoring capabilities to ensure imports and references are updated correctly.\n\n        IMPORTANT: This will update all references to the moved file in the workspace.",
+  "arguments": {
+    "type": "object",
+    "properties": {
+      "sourcePath": {
+        "type": "string",
+        "description": "The current path of the file or directory to move"
+      },
+      "targetPath": {
+        "type": "string",
+        "description": "The new path where the file or directory should be moved to"
+      },
+      "overwrite": {
+        "type": "boolean",
+        "default": false,
+        "description": "Whether to overwrite if target already exists"
+      }
+    },
+    "required": [
+      "sourcePath",
+      "targetPath"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+  }
+}
