@@ -16,7 +16,7 @@ importers:
         version: 2.105.2(@floating-ui/dom@1.8.0)(@tiptap/suggestion@3.35.2(@floating-ui/dom@1.8.0)(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tailwindcss/vite':
         specifier: ^4.1.18
-        version: 4.3.5(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0))
+        version: 4.3.5(vite@7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0))
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -63,6 +63,9 @@ importers:
       '@types/lodash':
         specifier: ^4.17.24
         version: 4.17.28
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
       '@types/react':
         specifier: ^19.1.11
         version: 19.3.3
@@ -74,7 +77,7 @@ importers:
         version: 2.0.5
       '@vitejs/plugin-react':
         specifier: ^5.0.1
-        version: 5.2.0(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0))
+        version: 5.2.0(vite@7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0))
       jsdom:
         specifier: ^26.1.0
         version: 26.1.0
@@ -86,16 +89,16 @@ importers:
         version: 5.9.3
       vite:
         specifier: ^7.1.3
-        version: 7.3.8(jiti@2.7.0)(lightningcss@1.33.0)
+        version: 7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)
       vite-plugin-monkey:
         specifier: ^7.1.1
-        version: 7.1.9(postcss@8.5.34)(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0))
+        version: 7.1.9(postcss@8.5.34)(vite@7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0))
       vite-plugin-static-copy:
         specifier: ^4.0.0
-        version: 4.1.1(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0))
+        version: 4.1.1(vite@7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0))
       vitest:
         specifier: ^5.0.1
-        version: 5.1.2(jsdom@26.1.0)(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0))
+        version: 5.1.2(@types/node@26.6.11)(jsdom@26.1.0)(vite@7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0))
 
 packages:
 
@@ -925,6 +928,9 @@ packages:
 
   '@types/ms@2.1.0':
     resolution: {integrity: sha512-GsCCIZDE/p3i96vtEqx+7dBUGXrc7zeSK3wwPHIaRThS+9OhWIXRqzs4d6k1SVU8g91DrNRWxWUGhp5KXQb2VA==}
+
+  '@types/node@26.6.11':
+    resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
 
   '@types/react-dom@19.3.0':
     resolution: {integrity: sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==}
@@ -2030,6 +2036,9 @@ packages:
     engines: {node: '>=14.17'}
     hasBin: true
 
+  undici-types@8.9.0:
+    resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
+
   unified@11.0.5:
     resolution: {integrity: sha512-xKvGhPWw3k84Qjh8bI3ZeJjqnyadK+GEFtazSfZv/rKeTkTjOJho6mFqh2SM96iIcZokxiOpg78GazTSg8+KHA==}
 
@@ -2778,12 +2787,12 @@ snapshots:
       '@tailwindcss/oxide-win32-arm64-msvc': 4.3.5
       '@tailwindcss/oxide-win32-x64-msvc': 4.3.5
 
-  '@tailwindcss/vite@4.3.5(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0))':
+  '@tailwindcss/vite@4.3.5(vite@7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0))':
     dependencies:
       '@tailwindcss/node': 4.3.5
       '@tailwindcss/oxide': 4.3.5
       tailwindcss: 4.3.5
-      vite: 7.3.8(jiti@2.7.0)(lightningcss@1.33.0)
+      vite: 7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)
 
   '@testing-library/dom@10.4.2':
     dependencies:
@@ -3059,6 +3068,10 @@ snapshots:
 
   '@types/ms@2.1.0': {}
 
+  '@types/node@26.6.11':
+    dependencies:
+      undici-types: 8.9.0
+
   '@types/react-dom@19.3.0(@types/react@19.3.3)':
     dependencies:
       '@types/react': 19.3.3
@@ -3077,7 +3090,7 @@ snapshots:
 
   '@ungap/structured-clone@1.4.0': {}
 
-  '@vitejs/plugin-react@5.2.0(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0))':
+  '@vitejs/plugin-react@5.2.0(vite@7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0))':
     dependencies:
       '@babel/core': 7.29.17
       '@babel/plugin-transform-react-jsx-self': 7.29.7(@babel/core@7.29.17)
@@ -3085,18 +3098,18 @@ snapshots:
       '@rolldown/pluginutils': 1.0.0-rc.3
       '@types/babel__core': 7.20.5
       react-refresh: 0.18.0
-      vite: 7.3.8(jiti@2.7.0)(lightningcss@1.33.0)
+      vite: 7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)
     transitivePeerDependencies:
       - supports-color
 
-  '@vitest/mocker@5.1.2(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0))':
+  '@vitest/mocker@5.1.2(vite@7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 7.3.8(jiti@2.7.0)(lightningcss@1.33.0)
+      vite: 7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)
 
   '@vitest/spy@5.1.2': {}
 
@@ -4497,6 +4510,8 @@ snapshots:
 
   typescript@5.9.3: {}
 
+  undici-types@8.9.0: {}
+
   unified@11.0.5:
     dependencies:
       '@types/unist': 3.0.3
@@ -4556,7 +4571,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
 
-  vite-plugin-monkey@7.1.9(postcss@8.5.34)(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0)):
+  vite-plugin-monkey@7.1.9(postcss@8.5.34)(vite@7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)):
     dependencies:
       acorn: 8.19.0
       acorn-walk: 8.3.5
@@ -4570,19 +4585,19 @@ snapshots:
       postcss-url: 10.1.4(postcss@8.5.34)
       systemjs: 6.15.1
     optionalDependencies:
-      vite: 7.3.8(jiti@2.7.0)(lightningcss@1.33.0)
+      vite: 7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)
     transitivePeerDependencies:
       - postcss
 
-  vite-plugin-static-copy@4.1.1(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0)):
+  vite-plugin-static-copy@4.1.1(vite@7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)):
     dependencies:
       chokidar: 3.6.0
       p-map: 7.1.2
       picocolors: 1.1.1
       tinyglobby: 0.2.17
-      vite: 7.3.8(jiti@2.7.0)(lightningcss@1.33.0)
+      vite: 7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)
 
-  vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0):
+  vite@7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0):
     dependencies:
       esbuild: 0.28.2
       fdir: 6.5.0(picomatch@4.0.7)
@@ -4591,14 +4606,15 @@ snapshots:
       rollup: 4.70.0
       tinyglobby: 0.2.17
     optionalDependencies:
+      '@types/node': 26.6.11
       fsevents: 2.3.3
       jiti: 2.7.0
       lightningcss: 1.33.0
 
-  vitest@5.1.2(jsdom@26.1.0)(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0)):
+  vitest@5.1.2(@types/node@26.6.11)(jsdom@26.1.0)(vite@7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@7.3.8(jiti@2.7.0)(lightningcss@1.33.0))
+      '@vitest/mocker': 5.1.2(vite@7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -4609,9 +4625,10 @@ snapshots:
       tinybench: 6.2.5
       tinyexec: 1.5.1
       tinyglobby: 0.2.17
-      vite: 7.3.8(jiti@2.7.0)(lightningcss@1.33.0)
+      vite: 7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)
       why-is-node-running: 3.2.1
     optionalDependencies:
+      '@types/node': 26.6.11
       jsdom: 26.1.0
     transitivePeerDependencies:
       - msw
