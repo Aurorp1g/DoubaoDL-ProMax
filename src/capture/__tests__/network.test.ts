@@ -79,6 +79,29 @@ describe("网络层 fetch 捕获", () => {
     window.fetch = originalFetch;
   });
 
+  it("非 API 路径的豆包 JSON 响应也会扫描", async () => {
+    const originalFetch = window.fetch;
+    const thumbUrl =
+      "https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc_gen_image/941c066071cd4969ba2984ac82c92a79.png~tplv-a9rns2rl98-cthumb_lwm3.png?lk3s=8e244e95";
+    const payload = `{"conversation_id":"${CONVERSATION_ID}","image_thumb":{"url":"${thumbUrl}"}}`;
+    const fetchMock = vi.fn(async () => new Response(payload, {
+      headers: { "content-type": "application/json" },
+    }));
+
+    window.fetch = fetchMock as unknown as typeof window.fetch;
+    teardown = installNetworkCapture();
+
+    await fetch("https://www.doubao.com/alice/some/new/path", { method: "POST" });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const records = store.recordsSnapshot();
+    expect(records).toHaveLength(1);
+    expect(records[0].url).toBe(thumbUrl);
+    expect(records[0].key).toBe("941c066071cd4969ba2984ac82c92a79");
+
+    window.fetch = originalFetch;
+  });
+
   it("SSE 流式响应逐块捕获且不重复", async () => {
     const originalFetch = window.fetch;
     const full = `data: {"image_ori_raw":{"url":"${RAW_URL}"}}\n\n`;

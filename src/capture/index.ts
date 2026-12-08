@@ -13,6 +13,7 @@ function exposeDebugApi() {
   const api = {
     stats: () => store.stats(),
     records: () => store.recordsSnapshot(),
+    debug: () => store.debugSnapshot(),
     clear: () => store.clear(),
   } as CaptureDebugApi;
 

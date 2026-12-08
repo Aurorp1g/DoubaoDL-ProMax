@@ -9,9 +9,10 @@ export interface RawHit {
 }
 
 const IMAGE_PATTERNS: RegExp[] = [
-  /"image_ori_raw"\s*:\s*\{\s*"url"\s*:\s*"([^"]+)"/g,
+  /"[^"]*"\s*:\s*"([^"]*rc_gen_image[^"]+)"/g,
+  /"image_ori_raw[^"]*"\s*:\s*"([^"]*rc_gen_image[^"]+)"/g,
   /"image_ori_raw"\s*:\s*\{[^{}]*?"url"\s*:\s*"([^"]+)"/g,
-  /"url"\s*:\s*"([^"]*rc_gen_image[^"]*)"/g,
+  /"image_ori_raw"\s*:\s*\{\s*"url"\s*:\s*"([^"]+)"/g,
 ];
 
 const VIDEO_PATTERN =
@@ -28,12 +29,26 @@ const API_PATH_HINTS = ["/samantha/", "/alice/", "/api/", "/v1/", "/chat/", "/co
 const STATIC_EXTENSION_PATTERN = /\.(png|jpg|jpeg|webp|gif|svg|mp4|m3u8|css|js|woff2?|ttf)$/i;
 
 export function unescapeUrl(url: string): string {
-  return url.replace(/\\u002F/g, "/").replace(/\\\//g, "/");
+  return url
+    .replace(/\\u002F/g, "/")
+    .replace(/\\\//g, "/")
+    .replace(/\\u0026/g, "&")
+    .replace(/\\u003D/g, "=")
+    .replace(/\\u003F/g, "?")
+    .replace(/\\u0025/g, "%")
+    .replace(/\\u0023/g, "#");
 }
 
 export function isPreviewUrl(url: string): boolean {
   const lower = url.toLowerCase();
   return PREVIEW_TOKENS.some((token) => lower.includes(token));
+}
+
+/**
+ * 缩略图（cthumb 等模板）分辨率低于原图，合并时应让位给原图。
+ */
+export function isThumbnailUrl(url: string): boolean {
+  return /cthumb|thumbnail|_thumb/i.test(url);
 }
 
 export function extractImageKey(url: string): string | undefined {
@@ -54,6 +69,30 @@ export function isApiUrl(rawUrl: string): boolean {
   return API_PATH_HINTS.some((hint) => parsed.pathname.includes(hint));
 }
 
+/**
+ * 是否为豆包/Dola 自有域名（API 与页面资源都来自这里）。
+ */
+export function isDoubaoHost(rawUrl: string): boolean {
+  if (!rawUrl) return false;
+  try {
+    return API_HOST_PATTERN.test(new URL(rawUrl, "https://www.doubao.com/").hostname);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 静态资源请求不参与扫描，避免读取图片/字体等大响应。
+ */
+export function isStaticAssetUrl(rawUrl: string): boolean {
+  if (!rawUrl) return false;
+  try {
+    return STATIC_EXTENSION_PATTERN.test(new URL(rawUrl, "https://www.doubao.com/").pathname);
+  } catch {
+    return false;
+  }
+}
+
 function collectMatches(text: string, patterns: RegExp[]): string[] {
   const out: string[] = [];
   for (const pattern of patterns) {
@@ -70,6 +109,10 @@ function firstMatch(text: string, pattern: RegExp): string | undefined {
   pattern.lastIndex = 0;
   const match = pattern.exec(text);
   return match?.[1];
+}
+
+function isHttpUrl(url: string): boolean {
+  return /^https?:\/\//i.test(url);
 }
 
 export function extractConversationIdFromText(text: string): string | undefined {
@@ -90,7 +133,7 @@ export function extractHits(text: string): RawHit[] {
 
   for (const rawUrl of collectMatches(text, IMAGE_PATTERNS)) {
     const url = unescapeUrl(rawUrl);
-    if (!url || seen.has(url) || isPreviewUrl(url)) continue;
+    if (!url || seen.has(url) || !isHttpUrl(url) || isPreviewUrl(url)) continue;
     seen.add(url);
     hits.push({ url, kind: "image", key: extractImageKey(url), conversationId });
   }
@@ -142,7 +185,9 @@ export class TextScanner {
       fresh.push(hit);
     }
     if (this.buffer.length > this.tailSize * 2) {
-      this.buffer = this.buffer.slice(-this.tailSize);
+      const tail = this.buffer.slice(-this.tailSize);
+      const boundary = tail.search(/[\n}]/);
+      this.buffer = boundary >= 0 ? tail.slice(boundary) : tail;
     }
     return fresh;
   }

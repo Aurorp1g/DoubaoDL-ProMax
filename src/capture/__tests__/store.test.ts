@@ -3,6 +3,8 @@ import { CaptureStore } from "../store";
 
 const URL_A = "https://p3.byteimg.com/rc_gen_image/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpeg";
 const URL_B = "https://p3.byteimg.com/rc_gen_image/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.jpeg";
+const THUMB_A =
+  "https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc_gen_image/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png~tplv-a9rns2rl98-cthumb_lwm3.png?x=1";
 
 let store: CaptureStore;
 
@@ -51,6 +53,24 @@ describe("CaptureStore 合并规则", () => {
     expect(records[0].url).toBe(URL_B);
     expect(records[0].key).toBe("k1");
     expect(records[0].sources).toEqual(["parsed", "network"]);
+  });
+
+  it("缩略图先到、原图后到时升级为原图", () => {
+    store.upsert({ url: THUMB_A, kind: "image", source: "network", key: "k1" });
+    store.upsert({ url: URL_A, kind: "image", source: "parsed", key: "k1" });
+
+    const records = store.recordsSnapshot();
+    expect(records).toHaveLength(1);
+    expect(records[0].url).toBe(URL_A);
+  });
+
+  it("原图先到、缩略图后到时不回退", () => {
+    store.upsert({ url: URL_A, kind: "image", source: "parsed", key: "k1" });
+    store.upsert({ url: THUMB_A, kind: "image", source: "network", key: "k1" });
+
+    const records = store.recordsSnapshot();
+    expect(records).toHaveLength(1);
+    expect(records[0].url).toBe(URL_A);
   });
 
   it("同一 url 重复上报只保留一条", () => {

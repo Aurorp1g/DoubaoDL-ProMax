@@ -1,4 +1,6 @@
+import { isThumbnailUrl } from "./extract";
 import type {
+  CaptureDebugCounters,
   CaptureRecord,
   CaptureSource,
   CaptureStats,
@@ -37,6 +39,12 @@ export class CaptureStore {
   private notifyTimer: ReturnType<typeof setTimeout> | null = null;
   private _activeConversationId: string | null = null;
   private _version = 0;
+  private counters: CaptureDebugCounters = {
+    apiResponses: 0,
+    chunks: 0,
+    parseCalls: 0,
+    parseScanned: 0,
+  };
 
   get version(): number {
     return this._version;
@@ -44,6 +52,23 @@ export class CaptureStore {
 
   get activeConversationId(): string | null {
     return this._activeConversationId;
+  }
+
+  countApiResponse() {
+    this.counters.apiResponses += 1;
+  }
+
+  countChunk(count = 1) {
+    this.counters.chunks += count;
+  }
+
+  countParseCall(scanned: boolean) {
+    this.counters.parseCalls += 1;
+    if (scanned) this.counters.parseScanned += 1;
+  }
+
+  debugSnapshot(): CaptureDebugCounters {
+    return { ...this.counters };
   }
 
   setActiveConversation(id: string | null | undefined) {
@@ -128,7 +153,7 @@ export class CaptureStore {
       target.key = hit.key;
     }
 
-    if (hit.url !== target.url) {
+    if (hit.url !== target.url && shouldReplaceUrl(target.url, hit.url)) {
       this.byUrl.delete(target.url);
       target.url = hit.url;
     }
@@ -174,3 +199,10 @@ export class CaptureStore {
 }
 
 export const store = new CaptureStore();
+
+/**
+ * 原图优先：已有原图时不要被后到的缩略图覆盖；同为缩略图或同为原图时取最新。
+ */
+function shouldReplaceUrl(current: string, next: string): boolean {
+  return !(isThumbnailUrl(current) === false && isThumbnailUrl(next) === true);
+}

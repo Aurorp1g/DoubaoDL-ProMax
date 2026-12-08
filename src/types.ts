@@ -93,9 +93,17 @@ export interface CaptureStats {
   bySource: Record<string, number>;
 }
 
+export interface CaptureDebugCounters {
+  apiResponses: number;
+  chunks: number;
+  parseCalls: number;
+  parseScanned: number;
+}
+
 export interface CaptureDebugApi {
   stats: () => CaptureStats;
   records: () => CaptureRecord[];
+  debug: () => CaptureDebugCounters;
   readonly activeConversationId: string | null;
   clear: () => void;
 }

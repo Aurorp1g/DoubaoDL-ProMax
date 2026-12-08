@@ -60,6 +60,35 @@ describe("extractHits", () => {
     const text = `{"url":"https://p3.byteimg.com/static/logo.png"}`;
     expect(extractHits(text)).toHaveLength(0);
   });
+
+  it("抓取 cthumb 缩略图链接（非 image_ori_raw 字段）", () => {
+    const thumbUrl =
+      "https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc_gen_image/941c066071cd4969ba2984ac82c92a79.png~tplv-a9rns2rl98-cthumb_lwm3.png?lk3s=8e244e95&rcl=20261206131929532ABE4F95A16E79D4B1&rrcfp=9724f7de&x-expires=2111894431&x-signature=3jqUGNqTbGNLf7XSvMhR0ArPxLc%3D";
+    const text = `{"message_id":"m1","image_thumb":{"url":"${thumbUrl}"}}`;
+    const hits = extractHits(text);
+
+    expect(hits).toHaveLength(1);
+    expect(hits[0].url).toBe(thumbUrl);
+    expect(hits[0].key).toBe("941c066071cd4969ba2984ac82c92a79");
+    expect(isPreviewUrl(thumbUrl)).toBe(false);
+  });
+
+  it("抓取任意字段名下的 rc_gen_image 链接", () => {
+    const text = `{"data":{"cover_url":"${RAW_URL}"}}`;
+    const hits = extractHits(text);
+
+    expect(hits).toHaveLength(1);
+    expect(hits[0].url).toBe(RAW_URL);
+  });
+
+  it("还原被 \\u0026 转义的查询参数", () => {
+    const text = `{"url":"https:\\u002F\\u002Fp3.byteimg.com\\u002Frc_gen_image\\u002F0123456789abcdef0123456789abcdef.jpeg?a=1\\u0026b=2"}`;
+    const hits = extractHits(text);
+
+    expect(hits[0].url).toBe(
+      "https://p3.byteimg.com/rc_gen_image/0123456789abcdef0123456789abcdef.jpeg?a=1&b=2",
+    );
+  });
 });
 
 describe("TextScanner", () => {

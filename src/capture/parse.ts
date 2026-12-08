@@ -73,6 +73,21 @@ function updateVideoDuration(data: any) {
   }
 }
 
+function pickFallbackImageUrl(image: any): string | undefined {
+  const candidates = [
+    image?.image_thumb?.url,
+    image?.image_ori?.url,
+    image?.image_preview?.url,
+  ];
+  for (const candidate of candidates) {
+    if (typeof candidate !== "string" || !candidate) continue;
+    if (!candidate.includes("rc_gen_image")) continue;
+    if (/watermark|downsize|image_pre/i.test(candidate)) continue;
+    return candidate;
+  }
+  return undefined;
+}
+
 function extractCreations({
   creationsArray,
   baseInfo,
@@ -108,14 +123,18 @@ function extractCreations({
 
       showRaw && showRawImage(image);
 
-      if (image?.image_ori_raw?.url && baseInfo) {
+      const rawUrl = image?.image_ori_raw?.url as string | undefined;
+      const fallbackUrl = pickFallbackImageUrl(image);
+      const url = rawUrl || fallbackUrl;
+
+      if (url && baseInfo) {
         result.push({
           ...baseInfo,
           creation: {
             creation_type: "image",
             image: {
               key: image.key,
-              image_ori_raw: image.image_ori_raw,
+              image_ori_raw: { url },
               gen_params: image.gen_params?.prompt || "",
             },
           },
@@ -219,6 +238,21 @@ export function isAispaceResponse(data: any): boolean {
   );
 }
 
+function buildMessageBaseInfo(
+  message: any,
+  fallbackConversationId?: string,
+): Partial<ConvMessage> {
+  return {
+    source: "conversation",
+    index_in_conv: Number(message?.index_in_conv || 0),
+    bot_reply_message_id: message?.bot_reply_message_id,
+    tts_content: extractTtsContentText(String(message?.tts_content || "")),
+    conversation_id: message?.conversation_id ?? fallbackConversationId,
+    message_id: message?.message_id,
+    create_time: Number(message?.create_time || 0) * 1000,
+  };
+}
+
 function collectMessages(
   jsonData: any,
   isAispace: boolean,
@@ -230,15 +264,20 @@ function collectMessages(
     return newConv;
   }
 
+  const rootConversationId =
+    jsonData.conversation_id ?? jsonData.data?.conversation_id;
   const messageList = findAllKeysInJson(jsonData, "messages");
-  if (messageList.length === 0 && jsonData.message_id) {
-    const creations = findAllKeysInJson(jsonData, "creations");
+  const hasMessages = messageList.some((messages) => Array.isArray(messages));
+
+  if (!hasMessages) {
+    const baseInfo = buildMessageBaseInfo(jsonData, rootConversationId);
     newConv.push(
       ...extractCreations({
-        creationsArray: creations,
-        baseInfo: { message_id: jsonData.message_id, source: "conversation" },
+        creationsArray: findAllKeysInJson(jsonData, "creations"),
+        baseInfo,
       }),
     );
+    newConv.push(...extractRichMediaVideos(jsonData));
     return newConv;
   }
 
@@ -246,15 +285,7 @@ function collectMessages(
     if (!Array.isArray(messages)) continue;
     for (const message of messages) {
       const creationList = findAllKeysInJson(message, "creations");
-      const baseInfo: Partial<ConvMessage> = {
-        source: "conversation",
-        index_in_conv: Number(message.index_in_conv),
-        bot_reply_message_id: message.bot_reply_message_id,
-        tts_content: extractTtsContentText(String(message.tts_content || "")),
-        conversation_id: message.conversation_id,
-        message_id: message.message_id,
-        create_time: Number(message.create_time) * 1000,
-      };
+      const baseInfo = buildMessageBaseInfo(message, rootConversationId);
       if (creationList.length > 0) {
         newConv.push(
           ...extractCreations({ creationsArray: creationList, baseInfo }),
@@ -319,6 +350,7 @@ function handleParsedJson(text: string, jsonData: any) {
     text.includes("creations") ||
     text.includes("rich_media_layout_block") ||
     text.includes("image_ori_raw");
+  store.countParseCall(shouldScan);
   if (!shouldScan) return;
 
   const conversationTitle =

@@ -4,11 +4,15 @@ import {
   extractConversationIdFromBody,
   extractImageKey,
   isApiUrl,
+  isDoubaoHost,
+  isStaticAssetUrl,
   type RawHit,
 } from "./extract";
 import { store } from "./store";
 
 const INSTALL_FLAG = "__DD_NETWORK_INSTALLED__";
+const BINARY_CONTENT_PATTERN =
+  /image\/|video\/|audio\/|font\/|application\/(octet-stream|zip|pdf|protobuf|x-protobuf)|text\/css|javascript/;
 
 interface RequestMeta {
   url: string;
@@ -45,6 +49,7 @@ function feedHits(hits: RawHit[], context: FeedContext) {
 }
 
 async function inspectResponse(response: Response, context: FeedContext) {
+  store.countApiResponse();
   const scanner = new TextScanner();
   const contentType = response.headers?.get?.("content-type") ?? "";
   const isStream =
@@ -56,7 +61,10 @@ async function inspectResponse(response: Response, context: FeedContext) {
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      if (value) feedHits(scanner.feed(readTextDecoder(value, decoder)), context);
+      if (value) {
+        store.countChunk();
+        feedHits(scanner.feed(readTextDecoder(value, decoder)), context);
+      }
     }
     feedHits(scanner.feed(decoder.decode()), context);
     return;
@@ -67,7 +75,20 @@ async function inspectResponse(response: Response, context: FeedContext) {
 
 function inspectXhrText(text: string, context: FeedContext) {
   if (!text) return;
+  store.countApiResponse();
   feedHits(new TextScanner().feed(text), context);
+}
+
+/**
+ * 路径命中已知 API，或豆包自有域名返回文本类内容时都要扫描，
+ * 避免新接口路径变动后漏抓（参考实现会扫描所有 XHR 文本响应）。
+ */
+function shouldInspectResponse(url: string, contentType: string): boolean {
+  if (isStaticAssetUrl(url)) return false;
+  if (isApiUrl(url)) return true;
+  if (!isDoubaoHost(url)) return false;
+  if (!contentType) return true;
+  return !BINARY_CONTENT_PATTERN.test(contentType);
 }
 
 function patchFetch(): () => void {
@@ -84,9 +105,11 @@ function patchFetch(): () => void {
 
     const promise = originalFetch.call(this, input, init);
 
-    if (isApiUrl(meta.url)) {
+    if (meta.url) {
       promise
         .then((response) => {
+          const contentType = response.headers?.get?.("content-type") ?? "";
+          if (!shouldInspectResponse(meta.url, contentType)) return response;
           const context: FeedContext = {
             conversationId: meta.conversationId,
             kindHint: "image",
@@ -141,15 +164,22 @@ function patchXhr(): () => void {
         meta.conversationId = conversationId;
         store.setActiveConversation(conversationId);
       }
-      if (isApiUrl(meta.url)) {
+      if (meta.url) {
         this.addEventListener("load", () => {
           try {
-            const responseType = this.responseType;
-            if (responseType !== "" && responseType !== "text") return;
-            inspectXhrText(this.responseText, {
+            const contentType =
+              this.getResponseHeader?.("content-type") ?? "";
+            if (!shouldInspectResponse(meta.url, contentType)) return;
+            const context: FeedContext = {
               conversationId: meta.conversationId,
               kindHint: "image",
-            });
+            };
+            if (this.responseType === "json") {
+              inspectXhrText(JSON.stringify(this.response), context);
+              return;
+            }
+            if (this.responseType !== "" && this.responseType !== "text") return;
+            inspectXhrText(this.responseText, context);
           } catch {
             // 读取失败时静默
           }

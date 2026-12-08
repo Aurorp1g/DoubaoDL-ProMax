@@ -86,6 +86,33 @@ describe("实时对话解析", () => {
     expect(store.stats().total).toBe(1);
   });
 
+  it("creation 只有缩略图时回退到缩略图链接", () => {
+    setup();
+    unsubscribe = subscribeParsedMessages(() => {});
+    const thumbUrl =
+      "https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc_gen_image/941c066071cd4969ba2984ac82c92a79.png~tplv-a9rns2rl98-cthumb_lwm3.png?lk3s=8e244e95";
+
+    JSON.parse(
+      JSON.stringify({
+        message_id: "m1",
+        creations: [
+          {
+            image: {
+              key: "k1",
+              image_thumb: { url: thumbUrl },
+              gen_params: { prompt: "一只猫" },
+            },
+          },
+        ],
+      }),
+    );
+
+    const record = store.recordsSnapshot()[0];
+    expect(record.url).toBe(thumbUrl);
+    expect(record.key).toBe("k1");
+    expect(record.prompt).toBe("一只猫");
+  });
+
   it("A 先到 B 后到时补全 parsed 来源与元数据", () => {
     store.upsert({ url: URL_A, kind: "image", source: "network" });
     setup();
@@ -110,6 +137,46 @@ describe("实时对话解析", () => {
 });
 
 describe("历史消息解析", () => {
+  it("流式响应只带根级 conversation_id 时仍归属当前会话", () => {
+    setup();
+    unsubscribe = subscribeParsedMessages(() => {});
+
+    JSON.parse(
+      JSON.stringify({
+        conversation_id: CONVERSATION_ID,
+        message_id: "m1",
+        creations: [imageCreation("k1", URL_A)],
+      }),
+    );
+
+    const record = store.recordsSnapshot()[0];
+    expect(record.conversationId).toBe(CONVERSATION_ID);
+    expect(record.messageId).toBe("m1");
+  });
+
+  it("messages 元素缺少 conversation_id 时回退到根级会话", () => {
+    setup();
+    unsubscribe = subscribeParsedMessages(() => {});
+
+    JSON.parse(
+      JSON.stringify({
+        data: {
+          conversation_id: CONVERSATION_ID,
+          messages: [
+            {
+              message_id: "m1",
+              creations: [imageCreation("k1", URL_A, "一只猫")],
+            },
+          ],
+        },
+      }),
+    );
+
+    const record = store.recordsSnapshot()[0];
+    expect(record.conversationId).toBe(CONVERSATION_ID);
+    expect(record.prompt).toBe("一只猫");
+  });
+
   it("从 messages 数组提取会话、序号与创建时间", () => {
     setup();
     const history = {
