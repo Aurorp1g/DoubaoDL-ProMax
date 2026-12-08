@@ -19,6 +19,12 @@ export interface CaptureHit {
   nodeId?: string;
 }
 
+export interface UpsertResult {
+  record: CaptureRecord;
+  isNew: boolean;
+  isNewSource: boolean;
+}
+
 const MAX_RECORDS = 2000;
 const NOTIFY_THROTTLE_MS = 100;
 
@@ -48,10 +54,12 @@ export class CaptureStore {
     };
   }
 
-  upsert(hit: CaptureHit): CaptureRecord | null {
+  upsert(hit: CaptureHit): UpsertResult | null {
     if (!hit.url) return null;
     let target = this.byUrl.get(hit.url);
     if (!target && hit.key) target = this.byKey.get(hit.key);
+    const isNew = !target;
+    let isNewSource = true;
 
     if (!target) {
       target = {
@@ -65,13 +73,14 @@ export class CaptureStore {
       this.records.push(target);
       this.trim();
     } else {
+      isNewSource = !target.sources.includes(hit.source);
       this.merge(target, hit);
     }
 
     this.byUrl.set(target.url, target);
     this.byKey.set(target.key, target);
     this.scheduleNotify();
-    return target;
+    return { record: target, isNew, isNewSource };
   }
 
   stats(): CaptureStats {

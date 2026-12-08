@@ -124,14 +124,15 @@ function App() {
     onUpdateVideoDurationError: handleUpdateVideoDurationError,
     callback: (convMessages: ConvMessage[]) => {
       setConvMessageList((prev) => {
-        const newConv = convMessages.filter(
-          (message) =>
-            !prev.some(
-              (existing) =>
-                existing.message_id === message.message_id &&
-                existing.source === message.source,
-            ),
-        );
+        const newConv = convMessages.filter((message) => {
+          const key = message?.creation?.image?.key;
+          if (!key) return true;
+          return !prev.some(
+            (existing) =>
+              existing.source === message.source &&
+              existing.creation?.image?.key === key,
+          );
+        });
         if (newConv.length === 0) return prev;
         const newImageCount = newConv.filter(
           (message) =>

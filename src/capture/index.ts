@@ -1,5 +1,6 @@
 import type { CaptureDebugApi } from "@/types";
 import { installNetworkCapture } from "./network";
+import { installParseCapture } from "./parse";
 import { store } from "./store";
 
 let installed = false;
@@ -27,10 +28,12 @@ export function installCapture(): () => void {
   installed = true;
 
   const teardownNetwork = installNetworkCapture();
+  const teardownParse = installParseCapture();
   exposeDebugApi();
 
   return () => {
     teardownNetwork();
+    teardownParse();
     installed = false;
   };
 }
