@@ -40,27 +40,50 @@ function ActionCard({
     <Card>
       <div className="dd:w-full dd:flex dd:flex-wrap dd:items-center dd:gap-2 dd:cursor-default">
         <Select
+          className="dd-conv-select"
+          dropdownClassName="dd-conv-select-dropdown"
+          dropdownStyle={{ maxWidth: 360 }}
           value={convScope}
           style={{ width: 200 }}
           onChange={(value) => changeConv(value as string)}
         >
-          <Select.Option className="dd:justify-start!" key={SCOPE_CURRENT} value={SCOPE_CURRENT}>
-            当前对话{activeConversationId ? `（${activeConversationId}）` : ""}
+          <Select.Option
+            className="dd:justify-start!"
+            key={SCOPE_CURRENT}
+            value={SCOPE_CURRENT}
+            label={`当前对话${activeConversationId ? `（${activeConversationId}）` : ""}`}
+          >
+            <span className="dd-conv-option-title">
+              当前对话{activeConversationId ? `（${activeConversationId}）` : ""}
+            </span>
           </Select.Option>
-          <Select.Option className="dd:justify-start!" key={SCOPE_ALL} value={SCOPE_ALL}>
-            所有对话
+          <Select.Option
+            className="dd:justify-start!"
+            key={SCOPE_ALL}
+            value={SCOPE_ALL}
+            label="所有对话"
+          >
+            <span className="dd-conv-option-title">所有对话</span>
           </Select.Option>
-          <Select.Option className="dd:justify-start!" key={SCOPE_AISPACE} value={SCOPE_AISPACE}>
-            我的创作
+          <Select.Option
+            className="dd:justify-start!"
+            key={SCOPE_AISPACE}
+            value={SCOPE_AISPACE}
+            label="我的创作"
+          >
+            <span className="dd-conv-option-title">我的创作</span>
           </Select.Option>
           {convOptions.map((option) => (
             <Select.Option
               className="dd:justify-start!"
               key={option.conversationId}
               value={option.conversationId}
+              label={option.title}
             >
-              {option.title}
-              <Tag size="small" className="dd:ml-2!">{option.count}</Tag>
+              <span className="dd-conv-option-title" title={option.title}>
+                {option.title}
+              </span>
+              <Tag size="small" className="dd:ml-2! dd:shrink-0!">{option.count}</Tag>
             </Select.Option>
           ))}
         </Select>

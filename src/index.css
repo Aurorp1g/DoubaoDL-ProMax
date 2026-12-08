@@ -50,6 +50,22 @@
     width: min(180px, 58vw);
 }
 
+.dd-conv-select .semi-select-selection-text {
+    white-space: nowrap;
+}
+
+.dd-conv-select-dropdown .semi-select-option {
+    min-width: 0;
+}
+
+.dd-conv-option-title {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 @media (max-width: 560px) {
     .dd-setting-modal {
         min-width: 0;

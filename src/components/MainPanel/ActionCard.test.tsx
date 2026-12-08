@@ -73,4 +73,40 @@ describe("ActionCard", () => {
     fireEvent.click(screen.getByRole("button", { name: "视频 1" }));
     expect(changeMediaType).toHaveBeenCalledWith("video");
   });
+
+  it("超长会话标题以省略号截断并保留完整悬浮提示", () => {
+    const longTitle = "这是一个非常非常长的会话标题".repeat(20);
+    const convMessage = [
+      {
+        ...conv("image", "image-1"),
+        tts_content: longTitle,
+      },
+    ];
+
+    render(
+      <ConvContext.Provider value={{
+        convMessage,
+        selectKeys: [],
+        handleSelect: vi.fn(),
+        handleDownload: vi.fn(),
+        handlePlay: vi.fn(),
+        handleDelete: vi.fn(),
+        handleDownloadAll: vi.fn(),
+        handleDownloadSelected: vi.fn(),
+      }}>
+        <ActionCard
+          convScope="current"
+          activeConversationId="conversation"
+          changeConv={vi.fn()}
+          changeMediaType={vi.fn()}
+          changeTimeRange={vi.fn()}
+          mediaCounts={{ all: 1, image: 1, video: 0 }}
+          mediaType="all"
+        />
+      </ConvContext.Provider>,
+    );
+
+    const title = screen.getByTitle(longTitle);
+    expect(title.className).toContain("dd-conv-option-title");
+  });
 });
