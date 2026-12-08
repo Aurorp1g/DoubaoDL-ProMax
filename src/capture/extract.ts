@@ -21,6 +21,7 @@ const VIDEO_PATTERN =
 const CONVERSATION_ID_PATTERN = /"conversation_id"\s*:\s*"([^"]+)"/g;
 const CONVERSATION_NAME_PATTERN = /"conversation_name"\s*:\s*"([^"]+)"/g;
 const IMAGE_KEY_PATTERN = /rc_gen_image\/([a-f0-9]{32})/i;
+const BARE_IMAGE_KEY_PATTERN = /^[a-f0-9]{32}$/i;
 
 const PREVIEW_TOKENS = ["watermark", "downsize", "image_pre"];
 
@@ -54,6 +55,23 @@ export function isThumbnailUrl(url: string): boolean {
 export function extractImageKey(url: string): string | undefined {
   const match = IMAGE_KEY_PATTERN.exec(url);
   return match ? match[1] : undefined;
+}
+
+/**
+ * 统一图片 key 形态。解析层拿到的 key 形如 `rc_gen_image/<hash>`，
+ * 网络层只能从 URL 里取到 `<hash>`，两种形态不归一就永远合并不到一起，
+ * 同一张图会被拆成「原图」与「缩略图」两条记录。
+ */
+export function canonicalImageKey(value: string | undefined | null): string | undefined {
+  if (!value) return undefined;
+  const match = IMAGE_KEY_PATTERN.exec(value);
+  if (match) return `rc_gen_image/${match[1].toLowerCase()}`;
+  if (BARE_IMAGE_KEY_PATTERN.test(value)) return `rc_gen_image/${value.toLowerCase()}`;
+  return value;
+}
+
+export function isCanonicalImageKey(value: string | undefined | null): boolean {
+  return Boolean(value && /^rc_gen_image\/[a-f0-9]{32}$/i.test(value));
 }
 
 export function isApiUrl(rawUrl: string): boolean {

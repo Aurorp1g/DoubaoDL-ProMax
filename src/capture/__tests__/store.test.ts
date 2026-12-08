@@ -13,13 +13,32 @@ beforeEach(() => {
 });
 
 describe("CaptureStore 合并规则", () => {
-  it("仅网络通道：以 url 作为 key 兜底", () => {
+  it("仅网络通道：key 归一为 rc_gen_image/<hash>", () => {
     store.upsert({ url: URL_A, kind: "image", source: "network" });
     const records = store.recordsSnapshot();
 
     expect(records).toHaveLength(1);
     expect(records[0].sources).toEqual(["network"]);
-    expect(records[0].key).toBe(URL_A);
+    expect(records[0].key).toBe("rc_gen_image/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
+  });
+
+  it("解析层 key 为 rc_gen_image/<hash>、网络层只有 hash 时仍合并", () => {
+    store.upsert({ url: THUMB_A, kind: "image", source: "network" });
+    store.upsert({
+      url: URL_A,
+      kind: "image",
+      source: "parsed",
+      key: "rc_gen_image/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      messageId: "m1",
+      prompt: "一只猫",
+      createTime: 1700000000000,
+    });
+
+    const records = store.recordsSnapshot();
+    expect(records).toHaveLength(1);
+    expect(records[0].url).toBe(URL_A);
+    expect(records[0].createTime).toBe(1700000000000);
+    expect(records[0].prompt).toBe("一只猫");
   });
 
   it("A 先到、B 后到：合并 sources 并补写元数据", () => {
@@ -28,7 +47,7 @@ describe("CaptureStore 合并规则", () => {
       url: URL_A,
       kind: "image",
       source: "parsed",
-      key: "creation-key-1",
+      key: "rc_gen_image/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       messageId: "m1",
       indexInConv: 3,
       prompt: "一只猫",
@@ -37,7 +56,7 @@ describe("CaptureStore 合并规则", () => {
     const records = store.recordsSnapshot();
     expect(records).toHaveLength(1);
     expect(records[0].sources).toEqual(["network", "parsed"]);
-    expect(records[0].key).toBe("creation-key-1");
+    expect(records[0].key).toBe("rc_gen_image/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
     expect(records[0].conversationId).toBe("c1");
     expect(records[0].messageId).toBe("m1");
     expect(records[0].indexInConv).toBe(3);
@@ -88,6 +107,15 @@ describe("CaptureStore 合并规则", () => {
     const record = store.recordsSnapshot()[0];
     expect(record.kind).toBe("video");
     expect(record.vid).toBe("v0abc");
+  });
+
+  it("封面 url 不同但 vid 相同时合并为一条视频", () => {
+    store.upsert({ url: URL_A, kind: "video", source: "network", vid: "v0abc" });
+    store.upsert({ url: URL_B, kind: "video", source: "parsed", vid: "v0abc", prompt: "一只猫" });
+
+    const records = store.recordsSnapshot();
+    expect(records).toHaveLength(1);
+    expect(records[0].prompt).toBe("一只猫");
   });
 });
 

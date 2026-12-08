@@ -3,6 +3,7 @@ import { ConvContext } from "@/context/ConvContext";
 import { ConvFilterContext } from "@/context/ConvFilterContext";
 import { filterConvsByMediaType } from "@/utils/media-filter";
 import { filterDeletedConvs } from "@/utils/deleted-media";
+import { dedupeConvs } from "@/utils/dedupe-media";
 import { useDeletedMediaKeys } from "@/hooks/use-deleted-media-keys";
 import { useActiveConversation } from "@/hooks/use-active-conversation";
 import { matchesConvScope } from "@/utils/scope-filter";
@@ -28,7 +29,7 @@ export function useCreationPagination() {
         return true;
       });
 
-    const visibleConvs = filterDeletedConvs(convs, deletedKeys);
+    const visibleConvs = filterDeletedConvs(dedupeConvs(convs), deletedKeys);
     const filteredConvs = filterConvsByMediaType(visibleConvs, convFilter.mediaType);
 
     const totalItems = filteredConvs.length;

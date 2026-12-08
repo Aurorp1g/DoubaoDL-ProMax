@@ -97,7 +97,7 @@ describe("网络层 fetch 捕获", () => {
     const records = store.recordsSnapshot();
     expect(records).toHaveLength(1);
     expect(records[0].url).toBe(thumbUrl);
-    expect(records[0].key).toBe("941c066071cd4969ba2984ac82c92a79");
+    expect(records[0].key).toBe("rc_gen_image/941c066071cd4969ba2984ac82c92a79");
 
     window.fetch = originalFetch;
   });

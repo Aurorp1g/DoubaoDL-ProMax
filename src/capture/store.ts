@@ -1,4 +1,8 @@
-import { isThumbnailUrl } from "./extract";
+import {
+  canonicalImageKey,
+  isCanonicalImageKey,
+  isThumbnailUrl,
+} from "./extract";
 import type {
   CaptureDebugCounters,
   CaptureRecord,
@@ -35,6 +39,7 @@ export class CaptureStore {
   private records: CaptureRecord[] = [];
   private byUrl = new Map<string, CaptureRecord>();
   private byKey = new Map<string, CaptureRecord>();
+  private byVid = new Map<string, CaptureRecord>();
   private listeners = new Set<() => void>();
   private notifyTimer: ReturnType<typeof setTimeout> | null = null;
   private _activeConversationId: string | null = null;
@@ -107,15 +112,17 @@ export class CaptureStore {
 
   upsert(hit: CaptureHit): UpsertResult | null {
     if (!hit.url) return null;
+    const key = canonicalImageKey(hit.key ?? hit.url);
     let target = this.byUrl.get(hit.url);
-    if (!target && hit.key) target = this.byKey.get(hit.key);
+    if (!target && key) target = this.byKey.get(key);
+    if (!target && hit.vid) target = this.byVid.get(hit.vid);
     const isNew = !target;
     let isNewSource = true;
 
     if (!target) {
       target = {
         url: hit.url,
-        key: hit.key ?? hit.url,
+        key: key ?? hit.url,
         kind: hit.kind,
         sources: [hit.source],
         firstSeenAt: Date.now(),
@@ -125,11 +132,12 @@ export class CaptureStore {
       this.trim();
     } else {
       isNewSource = !target.sources.includes(hit.source);
-      this.merge(target, hit);
+      this.merge(target, hit, key);
     }
 
     this.byUrl.set(target.url, target);
     this.byKey.set(target.key, target);
+    if (target.vid) this.byVid.set(target.vid, target);
     this._version += 1;
     this.scheduleNotify();
     return { record: target, isNew, isNewSource };
@@ -159,18 +167,20 @@ export class CaptureStore {
     this.records = [];
     this.byUrl.clear();
     this.byKey.clear();
+    this.byVid.clear();
     this._version += 1;
     this.scheduleNotify();
   }
 
-  private merge(target: CaptureRecord, hit: CaptureHit) {
+  private merge(target: CaptureRecord, hit: CaptureHit, key?: string) {
     if (!target.sources.includes(hit.source)) {
       target.sources.push(hit.source);
     }
 
-    if (hit.key && (target.key === target.url || !target.key)) {
+    // 优先保留规范化后的图片 key，URL 兜底 key 与非法形态都要被替换
+    if (key && key !== target.key && (target.key === target.url || !isCanonicalImageKey(target.key))) {
       this.byKey.delete(target.key);
-      target.key = hit.key;
+      target.key = key;
     }
 
     if (hit.url !== target.url && shouldReplaceUrl(target.url, hit.url)) {
@@ -200,6 +210,7 @@ export class CaptureStore {
       if (!removed) break;
       if (this.byUrl.get(removed.url) === removed) this.byUrl.delete(removed.url);
       if (this.byKey.get(removed.key) === removed) this.byKey.delete(removed.key);
+      if (removed.vid && this.byVid.get(removed.vid) === removed) this.byVid.delete(removed.vid);
     }
   }
 

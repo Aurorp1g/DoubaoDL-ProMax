@@ -16,6 +16,7 @@ import { completeSuffix, replaceTemplate } from "./utils/common";
 import { matchesShortcut } from "@/utils/shortcut";
 import { filterConvsByMediaType } from "@/utils/media-filter";
 import { filterDeletedConvs } from "@/utils/deleted-media";
+import { dedupeConvs } from "@/utils/dedupe-media";
 import { getSourceDownloadUrl } from "@/utils/video-url";
 import { useDeletedMediaKeys } from "@/hooks/use-deleted-media-keys";
 import { useActiveConversation } from "@/hooks/use-active-conversation";
@@ -365,7 +366,7 @@ function App() {
       if (convFilter.endTime && conv.create_time > convFilter.endTime) return false;
       return true;
     });
-    const visibleConvs = filterDeletedConvs(scopedConvs, deletedKeys);
+    const visibleConvs = filterDeletedConvs(dedupeConvs(scopedConvs), deletedKeys);
     const downloadConv = filterConvsByMediaType(visibleConvs, convFilter.mediaType);
     handleDownload(downloadConv);
   }, [convMessageList, convFilter, deletedKeys, handleDownload, activeConversationId]);

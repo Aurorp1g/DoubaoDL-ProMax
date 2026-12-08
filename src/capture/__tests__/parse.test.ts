@@ -123,13 +123,15 @@ describe("实时对话解析", () => {
       JSON.stringify({
         message_id: "m1",
         conversation_id: CONVERSATION_ID,
-        creations: [imageCreation("k1", URL_A, "提示词")],
+        creations: [
+          imageCreation("rc_gen_image/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", URL_A, "提示词"),
+        ],
       }),
     );
 
     const record = store.recordsSnapshot()[0];
     expect(record.sources).toEqual(["network", "parsed"]);
-    expect(record.key).toBe("k1");
+    expect(record.key).toBe("rc_gen_image/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
     expect(record.prompt).toBe("提示词");
     expect(record.messageId).toBe("m1");
     expect(callback).toHaveBeenCalledTimes(1);

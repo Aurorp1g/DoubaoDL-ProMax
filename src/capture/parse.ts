@@ -1,4 +1,5 @@
 import type { ConvMessage } from "@/types";
+import { canonicalImageKey } from "./extract";
 import { store, type CaptureHit } from "./store";
 
 export interface ParseOptions {
@@ -333,7 +334,7 @@ function toHit(message: ConvMessage, conversationTitle?: string): CaptureHit | n
     url,
     kind: creation.creation_type === "video" ? "video" : "image",
     source: "parsed",
-    key: creation.image?.key || undefined,
+    key: canonicalImageKey(creation.image?.key) || undefined,
     conversationId: message.conversation_id || undefined,
     messageId: message.message_id || undefined,
     indexInConv: message.index_in_conv,

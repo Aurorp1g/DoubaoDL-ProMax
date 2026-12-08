@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   TextScanner,
+  canonicalImageKey,
   extractConversationIdFromBody,
   extractConversationIdFromText,
   extractHits,
@@ -94,6 +95,20 @@ describe("extractHits", () => {
 
     expect(hits).toHaveLength(1);
     expect(hits[0].url).toBe(RAW_URL);
+  });
+
+  it("canonicalImageKey 把 hash、URL 与解析层 key 归一为同一形态", () => {
+    expect(canonicalImageKey("0123456789abcdef0123456789abcdef")).toBe(
+      "rc_gen_image/0123456789abcdef0123456789abcdef",
+    );
+    expect(canonicalImageKey(RAW_URL)).toBe(
+      "rc_gen_image/0123456789abcdef0123456789abcdef",
+    );
+    expect(canonicalImageKey("rc_gen_image/0123456789ABCDEF0123456789abcdef")).toBe(
+      "rc_gen_image/0123456789abcdef0123456789abcdef",
+    );
+    expect(canonicalImageKey("k1")).toBe("k1");
+    expect(canonicalImageKey(undefined)).toBeUndefined();
   });
 
   it("还原被 \\u0026 转义的查询参数", () => {

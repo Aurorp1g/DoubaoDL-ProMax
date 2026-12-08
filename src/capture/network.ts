@@ -1,8 +1,8 @@
 import type { MediaKind } from "@/types";
 import {
   TextScanner,
+  canonicalImageKey,
   extractConversationIdFromBody,
-  extractImageKey,
   isApiUrl,
   isDoubaoHost,
   isStaticAssetUrl,
@@ -41,7 +41,7 @@ function feedHits(hits: RawHit[], context: FeedContext) {
       url: hit.url,
       kind: context.kindHint ?? hit.kind,
       source: "network",
-      key: hit.key ?? extractImageKey(hit.url),
+      key: canonicalImageKey(hit.key ?? hit.url),
       vid: hit.vid,
       conversationId: context.conversationId ?? hit.conversationId,
     });
