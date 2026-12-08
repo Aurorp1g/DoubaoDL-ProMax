@@ -73,6 +73,8 @@ function ImageCard({ className, conv, downloadedUrls }: ImageCardProps) {
         width={wh}
         height={wh}
         src={conv.creation.image.image_ori_raw.url}
+        crossOrigin="anonymous"
+        referrerPolicy="no-referrer"
         style={{ marginTop: "10px", maxWidth: "100%" }}
       />
       {isDownloaded && (

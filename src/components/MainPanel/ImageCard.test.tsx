@@ -13,7 +13,25 @@ vi.mock("@douyinfe/semi-ui-19", () => ({
   ),
   Checkbox: () => null,
   Empty: () => null,
-  Image: ({ style }: { style?: React.CSSProperties }) => <img alt="媒体预览" style={style} />,
+  Image: ({
+    style,
+    src,
+    crossOrigin,
+    referrerPolicy,
+  }: {
+    style?: React.CSSProperties;
+    src?: string;
+    crossOrigin?: React.ImgHTMLAttributes<HTMLImageElement>["crossOrigin"];
+    referrerPolicy?: React.ImgHTMLAttributes<HTMLImageElement>["referrerPolicy"];
+  }) => (
+    <img
+      alt="媒体预览"
+      src={src}
+      crossOrigin={crossOrigin}
+      referrerPolicy={referrerPolicy}
+      style={style}
+    />
+  ),
   Modal: { info: vi.fn() },
   Space: ({ children, className }: { children: React.ReactNode; className?: string }) => (
     <div data-testid="actions" className={className}>{children}</div>
@@ -58,5 +76,27 @@ describe("ImageCard layout", () => {
     expect(screen.getByTestId("actions").className).toContain("dd:w-full");
     expect(screen.getByText("删除").closest("button")?.getAttribute("data-button-type")).toBe("danger");
     expect(screen.getByText("创建于 2026-09-20 14:40")).toBeTruthy();
+  });
+
+  it("预览图绕过防盗链：不发送 Referer 并使用匿名 CORS", () => {
+    render(
+      <ConvContext.Provider value={{
+        convMessage: [conv],
+        selectKeys: [],
+        handleSelect: vi.fn(),
+        handleDownload: vi.fn(),
+        handlePlay: vi.fn(),
+        handleDelete: vi.fn(),
+        handleDownloadAll: vi.fn(),
+        handleDownloadSelected: vi.fn(),
+      }}>
+        <ImageCard conv={conv} />
+      </ConvContext.Provider>,
+    );
+
+    const preview = screen.getByAltText("媒体预览");
+    expect(preview.getAttribute("referrerpolicy")).toBe("no-referrer");
+    expect(preview.getAttribute("crossorigin")).toBe("anonymous");
+    expect(preview.getAttribute("src")).toBe("https://example.com/image.png");
   });
 });
