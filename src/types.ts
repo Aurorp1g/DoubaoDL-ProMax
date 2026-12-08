@@ -68,6 +68,37 @@ export type DeletedMedia = {
   key: string;
 };
 
+export type CaptureSource = "network" | "parsed";
+export type MediaKind = "image" | "video";
+
+export interface CaptureRecord {
+  url: string;
+  key: string;
+  kind: MediaKind;
+  conversationId?: string;
+  messageId?: string;
+  indexInConv?: number;
+  prompt?: string;
+  conversationTitle?: string;
+  vid?: string;
+  nodeId?: string;
+  sources: CaptureSource[];
+  firstSeenAt: number;
+}
+
+export interface CaptureStats {
+  total: number;
+  byConversation: Record<string, number>;
+  bySource: Record<string, number>;
+}
+
+export interface CaptureDebugApi {
+  stats: () => CaptureStats;
+  records: () => CaptureRecord[];
+  readonly activeConversationId: string | null;
+  clear: () => void;
+}
+
 declare global {
   const __APP_VERSION__: string;
   const __BUILD_TIME__: string;
@@ -75,6 +106,7 @@ declare global {
     origin_parse: (data: string) => any;
     origin_stringify: typeof JSON.stringify;
     ZIP: any;
+    __DD_CAPTURE__?: CaptureDebugApi;
   }
 }
 

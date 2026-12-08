@@ -1,0 +1,158 @@
+import type {
+  CaptureRecord,
+  CaptureSource,
+  CaptureStats,
+  MediaKind,
+} from "@/types";
+
+export interface CaptureHit {
+  url: string;
+  kind: MediaKind;
+  source: CaptureSource;
+  key?: string;
+  conversationId?: string;
+  messageId?: string;
+  indexInConv?: number;
+  prompt?: string;
+  conversationTitle?: string;
+  vid?: string;
+  nodeId?: string;
+}
+
+const MAX_RECORDS = 2000;
+const NOTIFY_THROTTLE_MS = 100;
+
+export class CaptureStore {
+  private records: CaptureRecord[] = [];
+  private byUrl = new Map<string, CaptureRecord>();
+  private byKey = new Map<string, CaptureRecord>();
+  private listeners = new Set<() => void>();
+  private notifyTimer: ReturnType<typeof setTimeout> | null = null;
+  private _activeConversationId: string | null = null;
+
+  get activeConversationId(): string | null {
+    return this._activeConversationId;
+  }
+
+  setActiveConversation(id: string | null | undefined) {
+    const next = id || null;
+    if (next === this._activeConversationId) return;
+    this._activeConversationId = next;
+    this.scheduleNotify();
+  }
+
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  upsert(hit: CaptureHit): CaptureRecord | null {
+    if (!hit.url) return null;
+    let target = this.byUrl.get(hit.url);
+    if (!target && hit.key) target = this.byKey.get(hit.key);
+
+    if (!target) {
+      target = {
+        url: hit.url,
+        key: hit.key ?? hit.url,
+        kind: hit.kind,
+        sources: [hit.source],
+        firstSeenAt: Date.now(),
+      };
+      this.applyMetadata(target, hit);
+      this.records.push(target);
+      this.trim();
+    } else {
+      this.merge(target, hit);
+    }
+
+    this.byUrl.set(target.url, target);
+    this.byKey.set(target.key, target);
+    this.scheduleNotify();
+    return target;
+  }
+
+  stats(): CaptureStats {
+    const byConversation: Record<string, number> = {};
+    const bySource: Record<string, number> = {};
+    for (const record of this.records) {
+      const conversationId = record.conversationId ?? "unknown";
+      byConversation[conversationId] = (byConversation[conversationId] ?? 0) + 1;
+      for (const source of record.sources) {
+        bySource[source] = (bySource[source] ?? 0) + 1;
+      }
+    }
+    return { total: this.records.length, byConversation, bySource };
+  }
+
+  recordsSnapshot(): CaptureRecord[] {
+    return this.records.map((record) => ({
+      ...record,
+      sources: [...record.sources],
+    }));
+  }
+
+  clear() {
+    this.records = [];
+    this.byUrl.clear();
+    this.byKey.clear();
+    this.scheduleNotify();
+  }
+
+  private merge(target: CaptureRecord, hit: CaptureHit) {
+    if (!target.sources.includes(hit.source)) {
+      target.sources.push(hit.source);
+    }
+
+    if (hit.key && (target.key === target.url || !target.key)) {
+      this.byKey.delete(target.key);
+      target.key = hit.key;
+    }
+
+    if (hit.url !== target.url) {
+      this.byUrl.delete(target.url);
+      target.url = hit.url;
+    }
+
+    if (hit.kind === "video") target.kind = "video";
+
+    this.applyMetadata(target, hit);
+  }
+
+  private applyMetadata(target: CaptureRecord, hit: CaptureHit) {
+    target.conversationId ??= hit.conversationId;
+    target.messageId ??= hit.messageId;
+    target.indexInConv ??= hit.indexInConv;
+    target.prompt ??= hit.prompt;
+    target.conversationTitle ??= hit.conversationTitle;
+    target.vid ??= hit.vid;
+    target.nodeId ??= hit.nodeId;
+  }
+
+  private trim() {
+    while (this.records.length > MAX_RECORDS) {
+      const removed = this.records.shift();
+      if (!removed) break;
+      if (this.byUrl.get(removed.url) === removed) this.byUrl.delete(removed.url);
+      if (this.byKey.get(removed.key) === removed) this.byKey.delete(removed.key);
+    }
+  }
+
+  private scheduleNotify() {
+    if (this.listeners.size === 0 || this.notifyTimer) return;
+    this.notifyTimer = setTimeout(() => {
+      this.notifyTimer = null;
+      for (const listener of this.listeners) {
+        try {
+          listener();
+        } catch {
+          // 忽略单个订阅者异常，避免阻断其余通知
+        }
+      }
+    }, NOTIFY_THROTTLE_MS);
+  }
+}
+
+export const store = new CaptureStore();
