@@ -1,0 +1,93 @@
+@import "tailwindcss" prefix(dd);
+@import "tw-animate-css";
+
+
+.semi-image-preview-image-img {
+    object-fit: cover;
+}
+
+.dd-setting-modal {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 500px;
+    min-width: min(500px, 100%);
+    padding-bottom: 4px;
+}
+
+.dd-setting-tabs {
+    align-items: stretch;
+    gap: 16px;
+    min-height: 276px;
+}
+
+.dd-setting-tabs .semi-tabs-bar {
+    flex: 0 0 126px;
+}
+
+.dd-setting-tabs .semi-tabs-content {
+    min-width: 0;
+    flex: 1;
+}
+
+.dd-setting-tabs .semi-tabs-content-left {
+    padding: 0;
+}
+
+.dd-setting-content {
+    min-height: 100%;
+    padding: 2px 4px;
+}
+
+.dd-setting-template-input {
+    width: min(260px, 58vw);
+}
+
+.dd-setting-number-input {
+    width: 116px;
+}
+
+.dd-setting-shortcut-input {
+    width: min(180px, 58vw);
+}
+
+@media (max-width: 560px) {
+    .dd-setting-modal {
+        min-width: 0;
+    }
+
+    .dd-setting-tabs {
+        display: block;
+        min-height: 0;
+    }
+
+    .dd-setting-tabs .semi-tabs-bar {
+        display: flex;
+        flex-direction: row;
+        width: 100%;
+        margin-bottom: 12px;
+        overflow-x: auto;
+    }
+
+    .dd-setting-tabs .semi-tabs-tab {
+        min-width: max-content;
+        white-space: nowrap;
+    }
+
+    .dd-setting-content > div {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .dd-setting-content > div > div:last-child {
+        width: 100%;
+        max-width: none;
+        justify-content: flex-start;
+    }
+
+    .dd-setting-template-input,
+    .dd-setting-number-input,
+    .dd-setting-shortcut-input {
+        width: min(100%, 320px);
+    }
+}
