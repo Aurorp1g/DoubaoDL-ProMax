@@ -1,4 +1,5 @@
 import { Modal, Switch, Toast, Input, InputNumber, Tabs, TabPane, Button } from "@douyinfe/semi-ui-19";
+import { IconDownload, IconFile, IconSetting, IconVideo } from "@douyinfe/semi-icons";
 import { useCallback, useContext, type ReactNode } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { SettingContext } from "@/context/SettingContext";
@@ -19,12 +20,12 @@ interface SettingRowProps {
 
 function SettingRow({ label, description, control }: SettingRowProps) {
   return (
-    <div className="dd:flex dd:items-center dd:justify-between dd:gap-4 dd:border-b dd:border-slate-100 dd:py-3 dd:last:border-b-0">
-      <div className="dd:min-w-0 dd:flex-1">
-        <div className="dd:text-sm dd:font-medium dd:text-slate-800">{label}</div>
-        {description && <div className="dd:mt-1 dd:text-xs dd:text-slate-400">{description}</div>}
+    <div className="dd-setting-row">
+      <div className="dd-setting-row-info">
+        <div className="dd-setting-row-label">{label}</div>
+        {description && <div className="dd-setting-row-desc">{description}</div>}
       </div>
-      <div className="dd:flex dd:max-w-[58%] dd:shrink-0 dd:items-center dd:justify-end">{control}</div>
+      <div className="dd-setting-row-control">{control}</div>
     </div>
   );
 }
@@ -86,10 +87,18 @@ function SettingModal({ isOpenSetting, onCloseSetting }: SettingModalProps) {
 
   return (
     <Modal
-      title="设置"
+      title={
+        <div className="dd-setting-title">
+          <span className="dd-setting-title-main">设置</span>
+          <span className="dd-setting-title-sub">调整下载、命名与捕获行为</span>
+        </div>
+      }
       visible={isOpenSetting}
       onCancel={handleClose}
       footer={null}
+      width={640}
+      style={{ maxWidth: "92vw" }}
+      bodyStyle={{ paddingTop: 16, paddingBottom: 18 }}
       getPopupContainer={() =>
         document.getElementById("dd-modal-popup-container") || document.body
       }
@@ -101,8 +110,14 @@ function SettingModal({ isOpenSetting, onCloseSetting }: SettingModalProps) {
           tabPosition="left"
           type="button"
         >
-          <TabPane itemKey="download" tab="下载行为">
-            <div className="dd-setting-content">
+          <TabPane
+            className="dd-setting-pane"
+            icon={<IconDownload />}
+            itemKey="download"
+            tab="下载行为"
+          >
+            <div className="dd-setting-pane-desc">控制图片在列表中的展示方式与下载顺序</div>
+            <div className="dd-setting-group">
               <SettingRow
                 control={<Switch checked={showRaw.value} onChange={(checked) => changeSetting(showRaw, checked)} />}
                 description="优先展示可直接保存的原始图片"
@@ -135,8 +150,14 @@ function SettingModal({ isOpenSetting, onCloseSetting }: SettingModalProps) {
             </div>
           </TabPane>
 
-          <TabPane itemKey="files" tab="文件与目录">
-            <div className="dd-setting-content">
+          <TabPane
+            className="dd-setting-pane"
+            icon={<IconFile />}
+            itemKey="files"
+            tab="文件与目录"
+          >
+            <div className="dd-setting-pane-desc">自定义文件名规则，并决定下载文件的组织方式</div>
+            <div className="dd-setting-group">
               <SettingRow
                 control={
                   <Input
@@ -157,8 +178,14 @@ function SettingModal({ isOpenSetting, onCloseSetting }: SettingModalProps) {
             </div>
           </TabPane>
 
-          <TabPane itemKey="video" tab="视频">
-            <div className="dd-setting-content">
+          <TabPane
+            className="dd-setting-pane"
+            icon={<IconVideo />}
+            itemKey="video"
+            tab="视频"
+          >
+            <div className="dd-setting-pane-desc">控制视频的识别与下载入口</div>
+            <div className="dd-setting-group">
               <SettingRow
                 control={<Switch checked={enable15sVideo.value} onChange={(checked) => changeSetting(enable15sVideo, checked)} />}
                 description="在列表中识别并提供 15 秒视频下载"
@@ -167,8 +194,14 @@ function SettingModal({ isOpenSetting, onCloseSetting }: SettingModalProps) {
             </div>
           </TabPane>
 
-          <TabPane itemKey="general" tab="通用">
-            <div className="dd-setting-content">
+          <TabPane
+            className="dd-setting-pane"
+            icon={<IconSetting />}
+            itemKey="general"
+            tab="通用"
+          >
+            <div className="dd-setting-pane-desc">通知、指示器与快捷键等全局选项</div>
+            <div className="dd-setting-group">
               <SettingRow
                 control={<Switch aria-label={showCaptureNotification.label} checked={showCaptureNotification.value} onChange={(checked) => changeSetting(showCaptureNotification, checked)} />}
                 description="捕获到新图片或视频时显示通知"
@@ -198,7 +231,7 @@ function SettingModal({ isOpenSetting, onCloseSetting }: SettingModalProps) {
                     aria-label="恢复已移除的图片"
                     disabled={removedCount === 0}
                     onClick={restoreRemoved}
-                    theme="borderless"
+                    theme="light"
                     type="primary"
                   >
                     恢复{removedCount > 0 ? `（${removedCount}）` : ""}
@@ -211,6 +244,7 @@ function SettingModal({ isOpenSetting, onCloseSetting }: SettingModalProps) {
           </TabPane>
 
         </Tabs>
+        <div className="dd-setting-hint">所有修改会立即保存</div>
       </div>
     </Modal>
   );

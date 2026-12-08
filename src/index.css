@@ -9,19 +9,74 @@
 .dd-setting-modal {
     box-sizing: border-box;
     width: 100%;
-    max-width: 500px;
-    min-width: min(500px, 100%);
-    padding-bottom: 4px;
+    display: flex;
+    flex-direction: column;
+}
+
+.dd-setting-title {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.dd-setting-title-main {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #1f2937;
+}
+
+.dd-setting-title-sub {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: #94a3b8;
 }
 
 .dd-setting-tabs {
     align-items: stretch;
-    gap: 16px;
-    min-height: 276px;
+    gap: 20px;
+    min-height: 340px;
 }
 
 .dd-setting-tabs .semi-tabs-bar {
-    flex: 0 0 126px;
+    flex: 0 0 152px;
+}
+
+.dd-setting-tabs .semi-tabs-bar .semi-tabs-tab-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: auto;
+    margin: 0 0 6px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background-color: transparent;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.dd-setting-tabs .semi-tabs-bar .semi-tabs-tab-button:last-child {
+    margin-bottom: 0;
+}
+
+.dd-setting-tabs .semi-tabs-bar .semi-tabs-tab-button:hover {
+    background-color: #f1f5f9;
+    color: #1f2937;
+}
+
+.dd-setting-tabs .semi-tabs-bar .semi-tabs-tab-button.semi-tabs-tab-active {
+    background-color: #eef4ff;
+    color: #2563eb;
+    font-weight: 600;
+}
+
+.dd-setting-tabs .semi-tabs-bar .semi-tabs-tab-button .semi-tabs-bar-icon {
+    display: inline-flex;
+    color: inherit;
 }
 
 .dd-setting-tabs .semi-tabs-content {
@@ -33,21 +88,90 @@
     padding: 0;
 }
 
-.dd-setting-content {
+.dd-setting-pane {
     min-height: 100%;
-    padding: 2px 4px;
+    padding: 0;
+}
+
+.dd-setting-pane-desc {
+    margin: 0 0 12px;
+    padding: 0 2px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #94a3b8;
+}
+
+.dd-setting-group {
+    border: 1px solid #eef1f6;
+    border-radius: 12px;
+    background-color: #ffffff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+}
+
+.dd-setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 14px 16px;
+    transition: background-color 0.15s ease;
+}
+
+.dd-setting-row:hover {
+    background-color: #f8fafc;
+}
+
+.dd-setting-row + .dd-setting-row {
+    border-top: 1px solid #f1f5f9;
+}
+
+.dd-setting-row-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.dd-setting-row-label {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #1f2937;
+}
+
+.dd-setting-row-desc {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #94a3b8;
+}
+
+.dd-setting-row-control {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 0 0 auto;
+}
+
+.dd-setting-hint {
+    margin-top: 16px;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+    color: #94a3b8;
 }
 
 .dd-setting-template-input {
-    width: min(260px, 58vw);
+    width: 240px;
 }
 
 .dd-setting-number-input {
-    width: 116px;
+    width: 96px;
 }
 
 .dd-setting-shortcut-input {
-    width: min(180px, 58vw);
+    width: 160px;
 }
 
 .dd-conv-select .semi-select-selection-text {
@@ -67,10 +191,6 @@
 }
 
 @media (max-width: 560px) {
-    .dd-setting-modal {
-        min-width: 0;
-    }
-
     .dd-setting-tabs {
         display: block;
         min-height: 0;
@@ -81,23 +201,24 @@
         flex-direction: row;
         width: 100%;
         margin-bottom: 12px;
+        gap: 6px;
         overflow-x: auto;
     }
 
-    .dd-setting-tabs .semi-tabs-tab {
+    .dd-setting-tabs .semi-tabs-bar .semi-tabs-tab-button {
+        margin: 0;
         min-width: max-content;
         white-space: nowrap;
     }
 
-    .dd-setting-content > div {
+    .dd-setting-row {
         align-items: flex-start;
         flex-direction: column;
         gap: 10px;
     }
 
-    .dd-setting-content > div > div:last-child {
+    .dd-setting-row-control {
         width: 100%;
-        max-width: none;
         justify-content: flex-start;
     }
 
