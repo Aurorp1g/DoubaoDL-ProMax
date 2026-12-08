@@ -19,8 +19,6 @@ yarn-error.log*
 pnpm-debug.log*
 
 # 编辑器 / IDE
-.vscode/*
-!.vscode/extensions.json
 .idea/
 *.suo
 *.ntvs*
