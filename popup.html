@@ -5,24 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>豆包下载器 ProMax</title>
     <style>
+      * {
+        box-sizing: border-box;
+      }
+
       body {
-        width: 380px;
+        width: 460px;
+        margin: 0;
         padding: 20px;
         background-color: white;
         color: #333;
-        line-height: 1.6;
-      }
-
-      .container {
-        background: white;
+        line-height: 1.7;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "PingFang SC", "Microsoft YaHei", sans-serif;
       }
 
       .header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 16px;
-        padding-bottom: 12px;
+        margin-bottom: 14px;
+        padding-bottom: 14px;
         border-bottom: 1px solid #eee;
       }
 
@@ -43,6 +46,7 @@
         font-size: 18px;
         font-weight: 600;
         color: #2c3e50;
+        margin: 0;
       }
 
       .github-icon {
@@ -62,14 +66,14 @@
       }
 
       .github-icon svg {
-        width: 32px;
-        height: 32px;
+        width: 30px;
+        height: 30px;
       }
 
       .description {
-        font-size: 14px;
+        font-size: 13px;
         color: #666;
-        margin-bottom: 20px;
+        margin: 0 0 20px;
         line-height: 1.7;
       }
 
@@ -78,8 +82,108 @@
         font-weight: 600;
       }
 
+      .step {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .step-number {
+        flex-shrink: 0;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background-color: #2c3e50;
+        color: white;
+        font-size: 13px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 2px;
+      }
+
+      .step-body {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .step-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 0 0 4px;
+      }
+
+      .step-text {
+        font-size: 13px;
+        color: #555;
+        margin: 0 0 8px;
+      }
+
+      .step-text code {
+        background-color: #f6f8fa;
+        border: 1px solid #eef1f6;
+        border-radius: 4px;
+        padding: 1px 5px;
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        font-size: 12px;
+        color: #e74c3c;
+      }
+
+      .screenshot {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: 0 auto;
+        border: 1px solid #eef1f6;
+        border-radius: 8px;
+        background-color: #fafbfc;
+      }
+
+      .screenshot-tall {
+        max-height: 160px;
+        width: auto;
+      }
+
+      .screenshot-caption {
+        font-size: 12px;
+        color: #999;
+        text-align: center;
+        margin-top: 6px;
+      }
+
+      .tips {
+        background-color: #f6f8fa;
+        border: 1px solid #eef1f6;
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-bottom: 20px;
+      }
+
+      .tips-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 0 0 6px;
+      }
+
+      .tips ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+
+      .tips li {
+        font-size: 12px;
+        color: #555;
+        margin-bottom: 4px;
+      }
+
+      .tips li:last-child {
+        margin-bottom: 0;
+      }
+
       .footer {
-        margin-top: 20px;
         font-size: 12px;
         color: #999;
         text-align: center;
@@ -87,41 +191,98 @@
     </style>
   </head>
   <body>
-    <div class="container">
-      <div class="header">
-        <div class="header-left">
-          <img
-            src="logo.png"
-            alt="Logo"
-            class="logo"
-            loading="lazy"
-          />
-          <h1 class="title">豆包下载器 ProMax</h1>
-        </div>
-
-        <a
-          href="https://github.com/Aurorp1g/DoubaoDL-ProMax"
-          target="_blank"
-          class="github-icon"
-          title="查看开源代码"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-            />
-          </svg>
-        </a>
+    <div class="header">
+      <div class="header-left">
+        <img src="logo.png" alt="Logo" class="logo" loading="lazy" />
+        <h1 class="title">豆包下载器 ProMax</h1>
       </div>
 
-      <p class="description">
-        <span class="highlight-key">开源</span>、<span class="highlight-key">免费</span>、<span class="highlight-key">高效</span>的浏览器扩展，支持双通道捕获并一键无水印下载豆包AI/DolaAI生成的图片与视频。
-      </p>
-
-      <div class="footer">© 2026 Doubao Downloader ProMax</div>
+      <a
+        href="https://github.com/Aurorp1g/DoubaoDL-ProMax"
+        target="_blank"
+        class="github-icon"
+        title="查看开源代码"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+          />
+        </svg>
+      </a>
     </div>
+
+    <p class="description">
+      <span class="highlight-key">开源</span>、<span class="highlight-key">免费</span>、<span class="highlight-key">高效</span>的下载工具，支持双通道捕获豆包AI / DolaAI 生成的图片与视频，一键批量去水印保存。
+    </p>
+
+    <div class="step">
+      <div class="step-number">1</div>
+      <div class="step-body">
+        <h2 class="step-title">打开对话页面</h2>
+        <p class="step-text">
+          在浏览器进入 <code>doubao.com/chat</code> 或
+          <code>dola.com/chat</code>，正常开始你的 AI 对话。
+        </p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-number">2</div>
+      <div class="step-body">
+        <h2 class="step-title">打开下载面板</h2>
+        <p class="step-text">
+          页面右侧会出现一个豆包头像的悬浮入口，点击它即可打开下载面板；也可以直接按快捷键 <code>Alt + D</code>。
+        </p>
+        <img
+          class="screenshot screenshot-tall"
+          src="preview/位置.png"
+          alt="页面右侧的悬浮入口"
+          loading="lazy"
+        />
+        <p class="screenshot-caption">页面右侧的悬浮入口</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-number">3</div>
+      <div class="step-body">
+        <h2 class="step-title">筛选并勾选内容</h2>
+        <p class="step-text">
+          在下载面板中切换会话、时间范围与图片/视频类型，勾选需要保存的内容。
+        </p>
+        <img
+          class="screenshot"
+          src="preview/面板.png"
+          alt="下载面板"
+          loading="lazy"
+        />
+        <p class="screenshot-caption">下载面板</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-number">4</div>
+      <div class="step-body">
+        <h2 class="step-title">一键批量下载</h2>
+        <p class="step-text">
+          点击「下载选中」或「全部下载」，去水印原图会以图片或 ZIP 形式保存到本地。
+        </p>
+      </div>
+    </div>
+
+    <div class="tips">
+      <p class="tips-title">小贴士</p>
+      <ul>
+        <li>点击面板右上角的设置按钮，可自定义文件名模板、下载并发、快捷键等。</li>
+        <li>所有设置即时生效，已下载内容会自动去重。</li>
+        <li>捕获到新内容时会弹出通知，可直接一键下载。</li>
+      </ul>
+    </div>
+
+    <div class="footer">© 2026 Doubao Downloader ProMax</div>
   </body>
 </html>

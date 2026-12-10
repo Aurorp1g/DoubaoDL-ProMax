@@ -43,6 +43,10 @@ export default defineConfig({
           },
         },
         {
+          src: "preview/*.png",
+          dest: "",
+        },
+        {
           src: "src/assets/logo.png",
           dest: "",
           rename: {
