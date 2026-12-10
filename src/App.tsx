@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Indicator } from "./components/Indicator";
 import MainPanel from "./components/MainPanel/MainPanel";
 import { useJson } from "./hooks/use-json";
+import { useDarkMode } from "./hooks/use-theme";
 import { ConvFilter, ConvMessage, Creation, Setting, SettingKey } from "./types";
 import { ConvContext } from "./context/ConvContext";
 import { ConvFilterContext } from "./context/ConvFilterContext";
@@ -49,6 +50,18 @@ function App() {
   showCaptureNotificationRef.current = showCaptureNotification;
 
   const { Text } = Typography;
+
+  const isDark = useDarkMode();
+
+  // 跟随豆包网页的颜色模式：豆包通过 <html data-theme="light|dark"> 标识主题，
+  // 这里将其同步到 body 的 theme-mode 属性，驱动 Semi UI 及自定义样式切换深浅色。
+  useEffect(() => {
+    if (isDark) {
+      document.body.setAttribute("theme-mode", "dark");
+    } else {
+      document.body.removeAttribute("theme-mode");
+    }
+  }, [isDark]);
 
   useEffect(() => {
     Notification.config({

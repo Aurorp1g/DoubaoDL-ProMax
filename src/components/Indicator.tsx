@@ -30,7 +30,7 @@ export const Indicator = (props: { onClick: () => void; hidden?: boolean }) => {
       onDrag={(e) => handleDrag(e)}
       onDragEnd={(e) => handleDragEnd(e)}
       draggable="true"
-      className="dd:absolute dd:-right-5 dd:z-99999 dd:bg-white 
+      className="dd-indicator dd:absolute dd:-right-5 dd:z-99999 dd:bg-white 
             dd:rounded-[36px_0_0_36px] dd:shadow-[0_2px_12px_rgba(15,23,42,0.18)]
             dd:border dd:border-r-0 dd:border-[#eef1f6]
             dd:w-14 dd:h-9 dd:cursor-pointer 
