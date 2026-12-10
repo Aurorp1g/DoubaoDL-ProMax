@@ -1,5 +1,9 @@
 # 豆包下载器 ProMax
 
+<p align="center">
+  <img src="./src/assets/logo.png" alt="豆包下载器 ProMax" width="30%" />
+</p>
+
 豆包 AI / Dola AI 生图与视频的捕获与批量下载工具。基于 React 19 + Semi UI 构建面板，同时产出浏览器扩展与油猴脚本两种形式，支持图片与视频的去水印原文件下载。
 
 ## 功能特性
